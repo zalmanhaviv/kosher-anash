@@ -146,8 +146,11 @@ describe('chips', () => {
     assert.ok(await r.page.isVisible('#cFri'));
     await r.page.click('#cFri');
     assert.equal(await title(r.page), 'פתוח בשישי');
+    // S3-0: places with Friday hours (or Shabbat food), and places with no published hours at all after them
     const exp = restaurants.filter(p => st(p, FRI).s !== 'x' && (L.friRanges(p).length || p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת'));
-    assert.equal(await sub(r.page), nPl(exp.length));
+    const noH = restaurants.filter(p => st(p, FRI).s !== 'x' && !L.friRanges(p).length && !(p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת') && !(p.g && p.g.periods && p.g.periods.length));
+    const fr = exp.filter(p => L.friRanges(p).length).length;
+    assert.equal(await sub(r.page), `${fr} פתוחים בשישי` + (exp.length + noH.length - fr ? ` · ${exp.length + noH.length - fr} בלי מידע על שעות` : ''));
     const sts = await r.page.$$eval('#sbody .item .l3 [class^="st-"]', a => a.map(x => x.textContent));
     assert.match(sts[0], /^בשישי /);
     assert.equal(await r.page.getAttribute('#cOpen', 'aria-pressed'), 'false');
@@ -1095,6 +1098,95 @@ describe('stage 2 QA', () => {
     for (const s of ['הוספה למסך הבית', 'לוחצים על כפתור השיתוף', 'אם הכפתור לא מופיע, לוחצים קודם על ⋯', 'בוחרים "הוספה למסך הבית"', 'לוחצים "הוספה"']) assert.ok(g.includes(s), 'guide: ' + s);
     const html = await page.content();
     assert.ok(!/בקרוב|מנהג|בחצות/.test(html));
+    await done(r);
+  });
+});
+
+// ================= S3-0: places with no published hours are never hidden or buried (owner request 26.11) =================
+describe('S3-0 no-info places', () => {
+  const exactP = p => !!(p.g && p.g.loc) && p.g.prec !== 'street' && !(p.g.q || []).includes('approx-loc');
+  const NOINFO = 'אין מידע על שעות הפעילות';
+  const sections = page => page.evaluate(() => { const out = []; let cur = null; for (const el of document.querySelectorAll('#sbody > *')) { if (el.classList.contains('sec-h')) { cur = { h: el.textContent, rows: [] }; out.push(cur); } else if (el.classList.contains('item') && cur) { const s = el.querySelector('.l3 [class^="st-"]'); cur.rows.push({ u: el.dataset.u, s: s ? s.className.slice(3) : '', t: s ? s.textContent : '' }); } } return out; });
+  // a real Safed place with an exact point, open on Tuesday 12:30, loses its hours: the user stands next to it, so it is
+  // closer than every open place; far open places ('רחוק יותר') must not come before it
+  const live = () => { const places = structuredClone(DATA); const x = places.find(p => p.c === 'צפת' && p.k.startsWith('מסעדה') && exactP(p) && /[ys]/.test(st(p, TUE).s));
+    delete x.g.periods; delete x.g.week; return { places, meta: { ...META, rev: META.rev + 1 }, x }; };
+
+  test('near me + open now: a no-info place closer than the open ones is in "במרחק הליכה" right after the open ones', async () => {
+    const { places, meta, x } = live();
+    const geo = { latitude: x.g.loc.lat + 0.0003, longitude: x.g.loc.lng };
+    const r = await go('/', { viewport: PHONE, mobile: true, time: TUE, geo, waitLive: true, liveData: { places, meta } });
+    const { page } = r;
+    await page.waitForFunction(() => document.getElementById('sTitle').textContent === 'קרוב אליך');
+    await page.click('#cOpen');
+    const R = places.filter(p => p.k.startsWith('מסעדה')), sts = R.map(p => L.statusAt(p, wall(TUE), false).s);
+    const nO = sts.filter(s => /[ys]/.test(s)).length, nU = sts.filter(s => s === 'u').length;
+    assert.equal(await sub(page), `${nO} פתוחים · ${nU} בלי מידע על שעות`, 'honest header');
+    assert.equal(await page.textContent('#cOpenT'), 'פתוח עכשיו · ' + nO, 'chip counts open places only');
+    const secs = await sections(page);
+    const walk = secs.find(s => s.h === 'במרחק הליכה');
+    assert.ok(walk, secs.map(s => s.h).join('|'));
+    const row = walk.rows.find(q => q.u === x.u);
+    assert.ok(row, 'the near no-info place is in the first page of the list, in the walking band');
+    assert.equal(row.s, 'u'); assert.equal(row.t, NOINFO);
+    // inside every band: open first, then no-info; never a closed place
+    for (const s of secs) {
+      const firstU = s.rows.findIndex(q => q.s === 'u');
+      if (firstU >= 0) assert.ok(s.rows.slice(firstU).every(q => q.s === 'u'), 'open after no-info in ' + s.h);
+      assert.ok(s.rows.every(q => /^[ysu]$/.test(q.s)), 'only open / no-info with the chip on: ' + s.h);
+    }
+    assert.equal(walk.rows.findIndex(q => q.s === 'u'), walk.rows.filter(q => q.s !== 'u').length, 'no-info right after the open ones');
+    assert.ok((await page.$$eval('#sbody .note', a => a.map(n => n.textContent))).some(t => /אחרי הפתוחים בכל קבוצת מרחק/.test(t)), 'the open-now note says where the no-info places are');
+    // map: the no-info place has its own muted marker (no open dot)
+    if (vendorPresent() && await mapReady(page) === 'gl') {
+      await page.waitForFunction(() => document.querySelector('#map .mk.nu'), null, { timeout: 8000 });
+      const mk = await page.$$eval('#map .mk.nu', a => a.map(m => ({ c: m.className, t: m.title })));
+      assert.ok(mk.length >= 1 && mk.every(m => !/\bop\b/.test(m.c)), JSON.stringify(mk));
+      assert.ok(mk.some(m => m.t === 'אין מידע על שעות הפעילות'));
+      const look = await page.$eval('#map .mk.nu', m => ({ op: getComputedStyle(m).opacity, dot: getComputedStyle(m, '::after').content }));
+      assert.notEqual(look.dot, 'none', 'no-info marker has a status dot'); assert.equal(look.op, '0.8');
+    }
+    await done(r);
+  });
+
+  test('town + open now: the town\'s no-info places come before the open places around it', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: TUE });
+    await r.page.click('#ctaCity'); await r.page.selectOption('#cSel', 'בני ברק'); await r.page.click('#cOk');
+    await r.page.click('#cOpen');
+    // show more only until the first place around the town appears: by then every no-info place of the town is listed
+    const around = 'בסביבה · המרחק ממרכז בני ברק';
+    while (!(await sections(r.page)).some(s => s.h === around) && await r.page.$('#more')) await r.page.click('#more');
+    const secs = await sections(r.page);
+    assert.ok(secs.some(s => s.h === around), secs.map(s => s.h).join('|'));
+    const inTown = secs.find(s => s.h === 'בבני ברק');
+    const inTownU = restaurants.filter(p => p.c === 'בני ברק' && st(p, TUE).s === 'u').length;
+    assert.ok(inTownU > 0);
+    assert.equal(inTown.rows.filter(q => q.s === 'u').length, inTownU, 'all the town\'s no-info places are in the town section');
+    assert.ok(secs.indexOf(inTown) === 0);
+    await done(r);
+  });
+
+  test('Friday mode: places without Friday hours are shown after the Friday places, under their own heading', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: FRI });
+    const { page } = r;
+    await page.click('#cFri');
+    while (await page.$('#more')) await page.click('#more');
+    const secs = await sections(page);
+    assert.deepEqual(secs.map(s => s.h), ['עם שעות בשישי', 'אין מידע על שעות בשישי']);
+    const [a, b] = secs;
+    assert.ok(a.rows.every(q => q.s === 'y' && /^בשישי /.test(q.t)), 'first section: Friday hours');
+    const noH = restaurants.filter(p => st(p, FRI).s === 'u' && !L.friRanges(p).length);
+    assert.equal(b.rows.length, noH.length);
+    assert.ok(b.rows.every(q => q.s === 'u' && /אין מידע על שעות הפעילות|השעות לא ידועות/.test(q.t)), 'labelled, never as open');
+    // a place whose published hours have no Friday opening is known closed on Friday: not listed
+    const closedFri = restaurants.find(p => p.g && p.g.periods && p.g.periods.length && !L.friRanges(p).length && !p.g.closed && p.f !== 'אוכל לשבת');
+    assert.ok(closedFri && !secs.some(s => s.rows.some(q => q.u === closedFri.u)));
+    if (vendorPresent() && await mapReady(page) === 'gl') {
+      await page.evaluate(() => { window.scrollTo(0, 0); });
+      const u = b.rows.find(q => { const p = DATA.find(x => x.u === q.u); return p.g && p.g.loc; });
+      if (u) { await page.click(`#sbody .item[data-u="${u.u}"]`); await page.waitForFunction(() => document.querySelector('#map .mk.sel'), null, { timeout: 8000 });
+        assert.match(await page.$eval('#map .mk.sel', m => m.className), /\bnu\b/); }
+    }
     await done(r);
   });
 });
