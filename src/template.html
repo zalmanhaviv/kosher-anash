@@ -228,7 +228,8 @@ text{font-family:var(--font)!important}
 .mkw.top{z-index:5}
 .mk{position:relative;width:var(--mk);height:var(--mk);border-radius:50%;border:2px solid var(--pin-ring);box-shadow:var(--sh-mk);display:grid;place-items:center;color:var(--on-k);font:var(--fw-head) var(--fs-mk)/1 var(--font);transition:transform var(--dur-fast)}
 .mk:not(.op):not(.sel){opacity:.6}
-.mk.op::after{content:"";position:absolute;top:-3px;left:-3px;width:var(--mk-dot);height:var(--mk-dot);border-radius:50%;background:var(--open);border:2px solid var(--pin-ring)}
+.mk.op::after,.mk.nu::after{content:"";position:absolute;top:-3px;left:-3px;width:var(--mk-dot);height:var(--mk-dot);border-radius:50%;background:var(--open);border:2px solid var(--pin-ring)}
+.mk.nu::after{background:var(--sub)}.mk.nu:not(.sel){opacity:.8}
 .mk[style*="--products"]{background:var(--surface)!important;color:var(--products);box-shadow:inset 0 0 0 2px var(--products),var(--sh-mk)}
 .mk.ap{background:var(--surface)!important;border:2px dashed currentColor}
 .mk.sel{width:var(--mk-sel);height:var(--mk-sel);border-width:3px;font-size:var(--fs-mk-sel);box-shadow:var(--sh-mk-sel);transform:translateY(-24px)}
@@ -405,6 +406,9 @@ function srcLine(g) {
 const DOUBT = 'נראה שהמידע אינו מדוייק';
 const doubtful = p => !!(p.g && Array.isArray(p.g.q) && (p.g.q.includes('hours-shabbat') || p.g.q.includes('hours-24h')));
 const nPl = n => n === 1 ? 'מקום אחד' : n + ' מקומות';
+const hasHours = p => !!(p.g && p.g.periods && p.g.periods.length);
+const shabFood = p => p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת';
+const FRI_NOINFO = 'אין מידע על שעות בשישי';
 // aka: ids of places merged into this one (data request P1-2), so old shared links and favourites still open it
 const byU = u => PLACES.find(p => p.u === u) || PLACES.find(p => Array.isArray(p.aka) && p.aka.includes(u));
 function migrateIds() { for (const k of ['kl3_fav', 'kl3_rec']) { const a = LS.get(k, []); const b = [...new Set(a.map(u => { const p = byU(u); return p ? p.u : u; }))]; if (b.join() !== a.join()) LS.set(k, b); } }
@@ -509,21 +513,28 @@ function results(o = {}) {
   for (const p of PLACES) {
     if (S.kind && !p.k.startsWith(S.kind)) continue;
     if (S.city && p.c !== S.city) { const c = cityLL(S.city), ll = LLof(p); if (!c || !ll || km(c, ll) > NEAR_KM) continue; }
-    if (fri && !friRanges(p).length && p.f !== 'אוכל לשבת' && p.k !== 'אוכל לשבת') continue;
+    // Friday mode: a place whose published hours have no Friday opening is known closed on Friday and is left out; a place
+    // with no published hours at all is kept (never assumed closed) and goes after the Friday places (owner request 26.11)
+    if (fri && !friRanges(p).length && !shabFood(p) && hasHours(p)) continue;
     if (S.hc.length && !S.hc.includes(p.hc)) continue;
     if (S.t.length && !S.t.some(t => p.t.includes(t))) continue;
     if (S.food && p.f !== S.food) continue;
     let fz = 0; for (const m of tm) { fz = Math.max(fz, m.sc(p)); if (fz >= 9) break; } if (fz >= 9) continue;
     let st = status(p, now);
-    if (fri) { if (st.s === 'x') continue; const fr = friRanges(p); st = fr.length ? { s:'y', t:'בשישי ' + fr.map(([o, c]) => c - o >= 1440 ? 'פתוח 24 שעות' : hhmm(o) + '–' + hhmm(c % 1440)).join(', '), r:0, close: Math.max(...fr.map(x => x[1])) } : { s:'u', t:'אוכל לשבת · ' + NOINFO, r:2, close:-1 }; }
+    if (fri) { if (st.s === 'x') continue; const fr = friRanges(p); st = fr.length ? { s:'y', t:'בשישי ' + fr.map(([o, c]) => c - o >= 1440 ? 'פתוח 24 שעות' : hhmm(o) + '–' + hhmm(c % 1440)).join(', '), r:0, close: Math.max(...fr.map(x => x[1])) } : { s:'u', t: shabFood(p) ? 'אוכל לשבת · ' + NOINFO : st.t, r:2, close:-1 }; }
     if (open && (st.s === 'n' || st.s === 'x')) continue;
     out.push({ p, st, d: distOf(p), fz });
   }
   const byD = ME ? (a,b) => band(a) - band(b) || exact(b.p) - exact(a.p) || (a.d ?? 1e9) - (b.d ?? 1e9) || a.p.n.localeCompare(b.p.n,'he')
                  : (a,b) => (a.d ?? 1e9) - (b.d ?? 1e9) || a.p.n.localeCompare(b.p.n,'he');
+  // Places with no published hours are never hidden or buried (owner request 26.11, DECISIONS): in a distance view the
+  // distance sections stay the main order and, with 'open now', inside each section the open places come first and
+  // then the no-info places by distance – so a no-info place 200 m away is in 'במרחק הליכה', not after every far
+  // open place. Friday: places with Friday hours (latest close first), then no Friday info (Shabbat food first).
+  const sec = ME ? band : S.city ? (r => r.p.c === S.city ? 0 : 1) : () => 0;
   if (S.sort === 'name') out.sort((a,b) => a.p.n.localeCompare(b.p.n,'he'));
-  else if (fri) out.sort((a,b) => b.st.close - a.st.close || byD(a,b));
-  else if (open) out.sort((a,b) => a.st.r - b.st.r || byD(a,b));
+  else if (fri) out.sort((a,b) => (a.st.close < 0) - (b.st.close < 0) || (a.st.close < 0 ? shabFood(b.p) - shabFood(a.p) : b.st.close - a.st.close) || byD(a,b));
+  else if (open) out.sort((a,b) => sec(a) - sec(b) || a.st.r - b.st.r || byD(a,b));
   else out.sort(byD);
   // stable: closest spelling first, the usual order inside; far weaker matches are dropped when closer ones exist
   if (tm.some(m => m.fz)) { out.sort((a, b) => a.fz - b.fz); const best = out.length ? Math.floor(out[0].fz) : 0; for (let i = out.length - 1; i >= 0 && Math.floor(out[i].fz) > best + 1; i--) out.pop(); }
@@ -546,6 +557,8 @@ function itemHTML({p, st, d}, short) {
 }
 function listHTML(slice) {
   if (S.city && !ME && S.sort !== 'name' && !S.fri) { const a = slice.filter(r => r.p.c === S.city), b = slice.filter(r => r.p.c !== S.city); return (a.length ? `<div class="sec-h">ב${esc(S.city)}</div>` + a.map(itemHTML).join('') : '') + (b.length ? `<div class="sec-h">בסביבה · המרחק ממרכז ${esc(S.city)}</div>` + b.map(r => itemHTML(r, true)).join('') : ''); }
+  if (S.fri && S.sort !== 'name') { const a = slice.filter(r => r.st.close >= 0), b = slice.filter(r => r.st.close < 0);
+    return (a.length && rows.some(r => r.st.close < 0) ? '<div class="sec-h">עם שעות בשישי</div>' : '') + a.map(itemHTML).join('') + (b.length ? `<div class="sec-h">${FRI_NOINFO}</div>` + b.map(itemHTML).join('') : ''); }
   if (!ME || S.sort === 'name' || S.fri) return slice.map(itemHTML).join('');
   const bands = [['במרחק הליכה', r => exact(r.p) && r.d <= 1.5], ['עד 10 ק״מ', r => r.d != null && r.d <= 10], ['רחוק יותר', () => true]];
   const used = new Set(); let h = '';
@@ -569,18 +582,19 @@ function render() {
   if (sel != null) { detail(PLACES[sel], true); paint(); return; }
   // header
   $('sTitle').textContent = S.fri ? 'פתוח בשישי' : ME ? (ME.src === 'gps' ? 'קרוב אליך' : 'ליד ' + ME.label) : (S.city ? S.city + ' והסביבה' : 'מקומות כשרים');
-  { const nU = S.open && !S.fri ? rows.filter(r => r.st.s === 'u').length : 0, nO = rows.length - nU;
-    $('sSub').textContent = !rows.length ? '' : !(S.open && !S.fri) ? nPl(rows.length)
+  { const nU = S.open || S.fri ? rows.filter(r => r.st.s === 'u').length : 0, nO = rows.length - nU;
+    $('sSub').textContent = !rows.length ? '' : !(S.open || S.fri) ? nPl(rows.length)
+      : S.fri ? (nO === 0 ? 'אין מקומות עם שעות בשישי' : nO === 1 ? 'מקום אחד פתוח בשישי' : nO + ' פתוחים בשישי') + (nU ? ` · ${nU} בלי מידע על שעות` : '')
       : (nO === 0 ? (S.when ? 'אין מקומות פתוחים בזמן הזה' : 'אין מקומות פתוחים כרגע') : nO === 1 ? 'מקום אחד פתוח' : nO + ' פתוחים') + (nU ? ` · ${nU} בלי מידע על שעות` : ''); }
   let top = '';
   if (!ME && !S.city) top = `<div class="cta"><p><b>מה קרוב אליך?</b>נציג קודם את המקומות הכי קרובים.</p><div style="display:flex;flex-direction:column;gap:6px"><button class="btn pri" id="ctaGps">איתור מיקום</button><button class="btn ghost" id="ctaCity">בחירת ישוב</button></div></div>`;
   const fb = fridayBanner(now); if (fb) top += fb;
-  if (S.fri) top += `<div class="note">מקומות שפתוחים ביום שישי לפי השעות שפורסמו, מהנסגר הכי מאוחר. בסוף: מקומות לאוכל לשבת שאין עליהם מידע על שעות.</div>`;
+  if (S.fri) top += `<div class="note">מקומות שפתוחים ביום שישי לפי השעות שפורסמו, מהנסגר הכי מאוחר. אחריהם מקומות שאין עליהם מידע על שעות בשישי (אוכל לשבת ראשון). כדאי לברר לפני שיוצאים.</div>`;
   if (showInstallCard()) top += `<div class="instc"><p><b>להוסיף למסך הבית?</b><br>נפתח מהר, גם כשהקליטה חלשה.</p><button class="btn pri" id="instY">הוספה</button><button class="btn ghost" id="instN" aria-label="לא עכשיו">לא</button></div>`;
   if (!S.q && !S.fri) top += personalHTML(now);
   if (TOWNV.length && rows.some(r => TOWNV.includes(r.p.c))) top += `<div class="note">מוצגים גם מקומות ב${esc(TOWNV.slice(0, 3).join(', ב'))}${TOWNV.length > 3 ? ' ועוד' : ''}.</div>`;
   if (FUZZY && rows.length) top += `<div class="note">לא נמצאה התאמה מדוייקת ל״${esc(S.q.trim())}״. מוצגות תוצאות דומות.</div>`;
-  if (S.open) top += `<div class="note">מוצגים מקומות ש${S.when ? 'פתוחים בזמן שבחרתם (' + wl + ')' : 'פתוחים עכשיו'} לפי שעות הפעילות ברשת. בסוף הרשימה גם מקומות שאין עליהם מידע על שעות הפעילות.</div>`;
+  if (S.open) top += `<div class="note">מוצגים מקומות ש${S.when ? 'פתוחים בזמן שבחרתם (' + wl + ')' : 'פתוחים עכשיו'} לפי שעות הפעילות ברשת, וגם מקומות שאין עליהם מידע על שעות הפעילות${(ME || S.city) && S.sort !== 'name' ? ', אחרי הפתוחים בכל קבוצת מרחק' : S.sort === 'name' ? '' : ', אחרי הפתוחים'}.</div>`;
   const slice = rows.slice(0, shown);
   $('sbody').innerHTML = top + (slice.length ? listHTML(slice) : emptyHTML())
     + (rows.length > shown ? `<button class="more" id="more">עוד ${nPl(Math.min(40, rows.length - shown))}</button>` : '')
@@ -804,8 +818,8 @@ function paint() {
     const k = ll.lat.toFixed(4) + ',' + ll.lng.toFixed(4), n = seen[k] = (seen[k] || 0) + 1;
     const ang = n * 2.4, r = n > 1 ? 0.00009 * Math.sqrt(n) : 0;
     const isSel = p.id === sel, big = isSel || z >= 16;
-    const op = /[ys]/.test(st.s);
-    putMk('p:' + p.u, `<div class="mk ${isSel ? 'sel' : ''} ${op ? 'op' : ''} ${exact(p) ? '' : 'ap'}" style="${exact(p) ? 'background:' + HCOL[p.hc] : 'color:' + HCOL[p.hc]}">${HL[p.hc]}</div>${big ? `<span class="mkl">${esc(p.n)}</span>` : ''}`, isSel ? 'top' : '',
+    const op = /[ys]/.test(st.s), nu = st.s === 'u'; // no published hours: its own muted look, never the open dot
+    putMk('p:' + p.u, `<div class="mk ${isSel ? 'sel' : ''} ${op ? 'op' : ''} ${nu ? 'nu' : ''} ${exact(p) ? '' : 'ap'}"${nu ? ` title="${esc(st.t)}"` : ''} style="${exact(p) ? 'background:' + HCOL[p.hc] : 'color:' + HCOL[p.hc]}">${HL[p.hc]}</div>${big ? `<span class="mkl">${esc(p.n)}</span>` : ''}`, isSel ? 'top' : '',
       [ll.lng + r * Math.cos(ang), ll.lat + r * Math.sin(ang)], () => detail(PLACES[p.id] === p ? p : byU(p.u) || p), p.id);
   }
   sweep();
