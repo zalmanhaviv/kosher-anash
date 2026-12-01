@@ -440,3 +440,78 @@ describe('a11y S3-2 guards', () => {
     } finally { await r.ctx.close(); }
   });
 });
+
+// ---------- S3-3 (map-ux): the last stage-3 findings, fixed (docs/a11y/stage3.md A11Y-22, -23, -26) ----------
+describe('a11y S3-3', () => {
+  const fs = (page, sel) => page.evaluate(s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), sel);
+
+  test('A11Y-22 text sizes are rem: the browser font-size setting (not zoom) scales the text; 16px default looks as before (1.4.4)', async () => {
+    const r = await open(B, '/', { viewport: PHONE, mobile: true }); const page = r.page;
+    try {
+      const toks = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return [...document.styleSheets].flatMap(s => [...s.cssRules]).filter(x => x.selectorText === ':root').flatMap(x => [...x.style]).filter(n => n.startsWith('--fs-')).map(n => [n, cs.getPropertyValue(n).trim()]); });
+      const px = toks.filter(([n, v]) => !/^--fs-mk/.test(n) && !/rem$/.test(v));
+      assert.ok(toks.length >= 9, 'tokens found'); assert.deepEqual(px, [], 'text tokens in rem (marker letters stay px)');
+      // default 16px: the same pixel sizes as the px tokens had
+      assert.deepEqual([await fs(page, '#sbody .item .nm'), await fs(page, '#sTitle'), await fs(page, '.chip'), await fs(page, '#sbody .foot')], [16, 24, 14.5, 12]);
+      // the browser's own font-size setting (Chrome: Settings > Appearance > Font size), as a user with 20px would have it
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Page.enable'); await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20, fixed: 16 } });
+      await page.reload(); await page.waitForSelector('#sbody .item'); await page.waitForTimeout(300);
+      assert.deepEqual([await fs(page, '#sbody .item .nm'), await fs(page, '#sTitle'), await fs(page, '.chip')], [20, 30, 18.125]);
+      assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), 'no sideways scroll with larger text');
+    } finally { await r.ctx.close(); }
+  });
+
+  test('A11Y-23 400% (320x256): the chip row scrolls with the list, the top bar is only the search, chips still work by keyboard (1.4.10)', async () => {
+    const r = await open(B, '/', { viewport: { width: 320, height: 256 } }); const page = r.page;
+    try {
+      const st = () => page.evaluate(() => ({ inList: !!document.querySelector('#sbody > .chips'), bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), sw: document.scrollingElement.scrollWidth }));
+      const s = await st();
+      assert.equal(s.inList, true, 'chips at the top of the list'); assert.ok(s.bar <= 70, 'top bar is the search bar only: ' + s.bar); assert.equal(s.sw, 320);
+      // keyboard: Tab reaches a chip in the list, it is on screen, Enter keeps focus on it and toggles it
+      let chip = null;
+      for (let i = 0; i < 12 && !chip; i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(200); chip = await page.evaluate(() => { const e = document.activeElement; return e.closest('#sbody > .chips') && e.dataset.t ? e.dataset.t : null; }); }
+      assert.ok(chip, 'a type chip reached with Tab');
+      const vis = () => page.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === e || e.contains(h)); });
+      await page.waitForTimeout(400); assert.ok(await vis(), 'focused chip visible');
+      await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.dataset.t, document.activeElement.getAttribute('aria-pressed'), !!document.querySelector('#sbody > .chips')]), [chip, 'true', true]);
+      assert.match(await page.textContent('#sSub'), /\d/);
+      // a card and back keeps the row in the list; a normal height puts it back in the top bar
+      await page.evaluate(() => document.querySelector('#sbody .item').click()); await page.waitForSelector('.det');
+      assert.ok(await page.evaluate(() => !!document.querySelector('#sbody > .chips')), 'chips stay with a card open');
+      await page.setViewportSize({ width: 1280, height: 1024 }); await page.waitForTimeout(300);
+      assert.deepEqual(await page.evaluate(() => [!!document.querySelector('.topbar > .chips'), !document.querySelector('#sbody .chips')]), [true, true]);
+    } finally { await r.ctx.close(); }
+  });
+
+  test('A11Y-23 / QA3-3 400%: the map legend is never left under the top bar', async t => {
+    if (!vendorPresent()) return t.skip('no MapLibre in vendor/');
+    const r = await open(B, '/', { viewport: { width: 320, height: 256 }, geo: { latitude: 32.0840, longitude: 34.8340 } }); const page = r.page;
+    try {
+      if (await mapReady(page) !== 'gl') return t.skip('GL map not available');
+      await page.evaluate(() => document.getElementById('meBtn').click()); await page.waitForTimeout(2500);
+      const s = await page.evaluate(() => { const l = document.getElementById('mlegend'), t = document.querySelector('.topbar').getBoundingClientRect(); return { hidden: l.hidden, top: l.getBoundingClientRect().top, bar: t.bottom }; });
+      assert.ok(s.hidden || s.top >= s.bar, JSON.stringify(s));
+    } finally { await r.ctx.close(); }
+  });
+
+  test('A11Y-26 a place with no phone: no dead "אין טלפון" tile among the actions; the card says it in plain text', async () => {
+    const r = await open(B, '/?p=c8535fa', { viewport: PHONE, mobile: true }); const page = r.page;
+    try {
+      await page.waitForSelector('.det');
+      const s = await page.evaluate(() => ({
+        dead: [...document.querySelectorAll('.det .acts > *')].filter(e => !(e.matches('a[href]') || e.matches('button'))).map(e => e.outerHTML.slice(0, 60)),
+        acts: [...document.querySelectorAll('.det .acts > *')].map(e => e.textContent.trim()),
+        cols: getComputedStyle(document.querySelector('.det .acts')).gridTemplateColumns.split(' ').length,
+        text: [...document.querySelectorAll('.det .row span')].map(e => e.textContent).includes('אין טלפון'),
+        inControl: [...document.querySelectorAll('.det a, .det button')].some(e => /אין טלפון/.test(e.textContent)),
+      }));
+      assert.deepEqual(s.dead, []); assert.equal(s.acts.some(x => /טלפון|חיוג/.test(x)), false);
+      assert.equal(s.cols, 2, 'two actions share the row'); assert.equal(s.text, true); assert.equal(s.inControl, false);
+      // a place with a phone keeps the call button and has no such text
+      await page.goto(new URL('/?p=565847f', page.url()).href); await page.waitForSelector('.det');
+      assert.deepEqual(await page.evaluate(() => [!!document.querySelector('.det .acts a[href^="tel:"]'), /אין טלפון/.test(document.querySelector('.det').textContent)]), [true, false]);
+    } finally { await r.ctx.close(); }
+  });
+});

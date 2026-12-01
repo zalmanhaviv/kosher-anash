@@ -1205,9 +1205,9 @@ describe('stage 3 QA', () => {
     return { id: e.id, cls: typeof e.className === 'string' ? e.className : String(e.tagName), txt: (e.textContent || '').trim().slice(0, 30), u: e.dataset ? e.dataset.u || '' : '', visible, inMap: !!e.closest('#map'), chip: !!e.closest('.chips'), sheet: (document.getElementById('sheet') || {}).style?.transform || '' };
   });
 
-  // 390 only: at 360x640 the row is below the screen after Esc (QA3-5)
+  // 390 here; 360x640 and a lower row: QA3-5 test
   for (const [label, o] of [['390 light', { viewport: PHONE, mobile: true }], ['390 dark', { viewport: PHONE, mobile: true, dark: true }]])
-    // Tab all the way (search, chips, location button) without the skip link; with it, see QA3-1
+    // Tab all the way (search, chips, location button) without the skip link; with it: QA3-1 test
     test('keyboard only on a phone (' + label + '): Tab -> list row (sheet up) -> card -> Esc, focus always visible', async () => {
       const r = await go('/', { ...o, time: TUE }); const { page } = r;
       await page.keyboard.press('Tab'); assert.equal((await seen(page)).id, 'skip'); assert.ok((await seen(page)).visible, 'skip link visible');
@@ -1262,8 +1262,8 @@ describe('stage 3 QA', () => {
     }
   });
 
-  // ---- known bugs (todo) ----
-  test('QA3-1 skip link: no "#sTitle" in the address, no extra history entry, an open card is not reopened by Back', { todo: 'QA3-1 map-ux: skip link is a plain fragment link (src/template.html:293); its history entry steals focus on the next step back' }, async () => {
+  // ---- fixed in S3-3 (were todo: QA3-1 … QA3-5) ----
+  test('QA3-1 skip link: no "#sTitle" in the address, no extra history entry, an open card is not reopened by Back', async () => {
     const r = await go('/', { viewport: PHONE, mobile: true, time: TUE }); const { page } = r;
     try {
       const len0 = await page.evaluate(() => history.length);
@@ -1295,7 +1295,7 @@ describe('stage 3 QA', () => {
     } finally { await r.ctx.close().catch(() => {}); }
   });
 
-  test('QA3-2 phone, sheet at full height: Tab and Shift+Tab never put focus on a control hidden behind the sheet or the top bar (2.4.11)', { todo: 'QA3-2 map-ux: map attribution/canvas and #meBtn are Tab stops while covered (src/template.html:763, :746)' }, async () => {
+  test('QA3-2 phone, sheet at full height: Tab and Shift+Tab never put focus on a control hidden behind the sheet or the top bar (2.4.11)', async () => {
     const r = await go('/', { viewport: PHONE, mobile: true, time: TUE }); const { page } = r;
     try {
       // Tab past the end of a card: the next stops are the map attribution and canvas under the full sheet
@@ -1311,7 +1311,7 @@ describe('stage 3 QA', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('QA3-4 chip row: a chip reached with Tab is scrolled into view (not cut or off screen) – phone 390/360 and desktop (2.4.11, 2.4.7)', { todo: 'QA3-4 map-ux/design-system: focus does not scroll the RTL chip row (src/template.html:100); not new in stage 3' }, async () => {
+  test('QA3-4 chip row: a chip reached with Tab is scrolled into view (not cut or off screen) – phone 390/360 and desktop (2.4.11, 2.4.7)', async () => {
     const bad = [];
     for (const vp of [PHONE, P360, DESK]) {
       const r = await go('/', { viewport: vp, mobile: vp !== DESK, time: TUE }); const { page } = r;
@@ -1325,7 +1325,7 @@ describe('stage 3 QA', () => {
     assert.deepEqual(bad, []);
   });
 
-  test('QA3-5 phone: after Esc closes a card, the row that gets focus back is on screen (360x640, and a lower row at 390) (2.4.11)', { todo: 'QA3-5 map-ux: focusBack scrolls inside #sbody, whose box runs below the screen when the sheet is at half (src/template.html:684-688)' }, async () => {
+  test('QA3-5 phone: after Esc closes a card, the row that gets focus back is on screen (360x640, and a lower row at 390) (2.4.11)', async () => {
     const bad = [];
     for (const [vp, nth] of [[P360, 1], [PHONE, 4]]) {
       const r = await go('/', { viewport: vp, mobile: true, time: TUE }); const { page } = r;
@@ -1340,7 +1340,7 @@ describe('stage 3 QA', () => {
     assert.deepEqual(bad, []);
   });
 
-  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { todo: 'QA3-3 design-system: .mlegend over .attr at 195px (src/template.html:258)', skip: !vendorPresent() && 'needs the GL map' }, async t => {
+  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { skip: !vendorPresent() && 'needs the GL map' }, async t => {
     const r = await go('/', { viewport: Z200, mobile: true, time: TUE, geo: BNEI_BRAK }); const { page } = r;
     try {
       if (await mapReady(page) !== 'gl') return t.skip('no GL');
