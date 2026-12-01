@@ -1,13 +1,19 @@
 # Manual only: builds the release dist/ (with the pinned vendor files) and publishes it to the `dist` branch,
-# so the owner-approved upload to Netlify can take the exact tested files. Never deploys by itself.
+# so the owner-approved upload to Netlify can take the files of a commit whose full CI (check + e2e + a11y + sw)
+# passed. It refuses to run otherwise. Never deploys by itself; the Netlify site is not linked to this repo.
 name: dist
 on: workflow_dispatch
-permissions: { contents: write }
+permissions: { contents: write, actions: read }
 jobs:
   dist:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Require a green CI run (workflow "check") on this exact commit
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          c=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&status=success" --jq '[.workflow_runs[]|select(.path==".github/workflows/check.yml")]|length')
+          test "$c" -ge 1 || { echo "no successful check.yml run for ${GITHUB_SHA}"; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
