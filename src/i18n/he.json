@@ -2,7 +2,7 @@
   "_meta": {
     "lang": "he",
     "dir": "rtl",
-    "status": "S3-1: extracted from src/template.html and src/logic.js (main 546399e). Not wired: the app still uses its own literals. Source of truth for wording stays docs/terms.md. S3-2: the proposed a11y.* strings are in the app now and moved to their sections (app, map, buttons, list, footer, statement).",
+    "status": "S3-1: extracted from src/template.html and src/logic.js (main 546399e). Not wired: the app still uses its own literals. Source of truth for wording stays docs/terms.md. S3-2: the proposed a11y.* strings are in the app now and moved to their sections (app, map, buttons, list, footer, statement). S3-3: statement updated (font-size setting and 400% chip row fixed); \"אין טלפון\" is now plain text in the card.",
     "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address",
     "not_here": "Data values are never translated: kashrut body (p.h), place names, streets, towns, food/kind values used as filter keys (data/schema.json)."
   },
@@ -295,14 +295,12 @@
       "מצב כהה לפי הגדרת המכשיר. הטקסטים עומדים ביחס ניגודיות של 4.5:1 לפחות, בבהיר ובכהה.",
       "הכשרות מוצגת גם במילים, לא רק בצבע או באות. גם הסטטוס (פתוח, סגור, אין מידע על שעות) כתוב במילים. במפה הסטטוס מסומן גם בצורה, עם מקרא: נקודה מלאה – פתוח, טבעת – אין מידע על שעות, סמן קטן בלי נקודה – סגור.",
       "כפתורים בגודל 44 פיקסלים לפחות.",
-      "אפשר להגדיל את התצוגה בהגדרות הדפדפן עד 400% בלי לגלול לצדדים, ובטלפון אפשר להגדיל בצביטה גם מעל הרשימה.",
+      "אפשר להגדיל את התצוגה בהגדרות הדפדפן עד 400% בלי לגלול לצדדים, או להגדיל רק את הטקסט בהגדרת גודל הגופן של הדפדפן. במסך נמוך (למשל בהגדלה של 400%) שורת הסינון המהיר עוברת לראש הרשימה ונגללת איתה. בטלפון אפשר להגדיל בצביטה גם מעל הרשימה.",
       "מי שביקש במכשיר להפחית תנועה – האפליקציה לא מציגה אנימציות."
     ],
     "limits_title": "מגבלות ידועות",
     "limits": [
       "סמני המפה אינם פועלים במקלדת ואינם מוקראים. כל מה שבמפה זמין ברשימה.",
-      "הגדרת גודל הגופן בדפדפן (להבדיל מהגדלת התצוגה) עדיין לא משנה את גודל הטקסט.",
-      "בהגדלה של 400% שורת החיפוש והסינון המהיר תופסות חלק גדול מהמסך.",
       "טקסט הכשרות, שמות המקומות והכתובות מוצגים כפי שהם במאגר מסעדות לאנ״ש חב״ד. השעות, הטלפונים והמיקומים מגוגל מפות ומ-OpenStreetMap, ואריחי המפה מ-OpenFreeMap. איננו שולטים בנגישות של שירותים חיצוניים אלה (למשל Waze וגוגל מפות, שנפתחים מכפתור \"ניווט\").",
       "האפליקציה עוד לא נבדקה עם כל קוראי המסך במכשירים אמיתיים."
     ],
