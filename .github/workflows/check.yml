@@ -25,6 +25,8 @@ jobs:
         run: python3 scripts/build.py --dev
       - name: Build guards (vendor pins, missing vendor file stops the build, schema gate, CSP, manifest)
         run: node --test tests/perf/build.test.mjs
+      - name: i18n strings in step with the app (src/i18n/he.json = app wording, en.json same keys)
+        run: node --test tests/a11y/i18n.test.mjs
   e2e:
     # End-to-end tests of the built app in Chrome (tests/e2e). The tests themselves use no network:
     # every request is answered locally (dist/, blank map tiles, the repo's data/). Network is used only
@@ -57,3 +59,6 @@ jobs:
       - name: Service worker (precache, offline, data rev, tile cap across restarts, streamed page, update)
         timeout-minutes: 3
         run: node --test --test-concurrency=1 tests/perf/sw.test.mjs
+      - name: Accessibility (WCAG 2.2 AA / IS 5568 targeted checks; known failures are todo, docs/a11y/stage3.md; ~45 s)
+        timeout-minutes: 3
+        run: node --test --test-concurrency=1 tests/a11y/a11y.test.mjs
