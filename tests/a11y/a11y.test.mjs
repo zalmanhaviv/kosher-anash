@@ -317,7 +317,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-12 a toast stays at least 5 s (2.2.1)', T('A11Y-12'), async () => {
+  test('A11Y-12 a toast is still on screen after 3.5 s (2.2.1; proposed minimum 5 s)', T('A11Y-12'), async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openCard(page); await page.click('#fav'); await page.waitForTimeout(3500);
