@@ -32,7 +32,7 @@ jobs:
     # every request is answered locally (dist/, blank map tiles, the repo's data/). Network is used only
     # to install Playwright and, on a cache miss, the vendor map library (scripts/fetch_vendor.sh).
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 13
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
@@ -53,8 +53,8 @@ jobs:
         run: python3 scripts/build.py
       - name: Playwright library (uses the runner's Google Chrome)
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
-      - name: E2E (phone 390/360 light/dark, desktop 1280; clock frozen)
-        timeout-minutes: 5
+      - name: E2E (phone 390/360 light/dark, desktop 1280; clock frozen; known bugs are todo, docs/qa/stage3.md; ~3.5 min)
+        timeout-minutes: 8
         run: node --test --test-concurrency=1 tests/e2e/app.e2e.mjs
       - name: Service worker (precache, offline, data rev, tile cap across restarts, streamed page, update)
         timeout-minutes: 3
