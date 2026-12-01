@@ -76,8 +76,7 @@ describe('a11y guards (S3-1)', () => {
     await openFilter(page); bad.push(...unnamed(await axNodes(page))); await closeDlg(page);
     await page.click('#cWhen'); await page.waitForSelector('#dlg.on'); bad.push(...unnamed(await axNodes(page))); await closeDlg(page);
     await openCard(page); bad.push(...unnamed(await axNodes(page)));
-    // known: the selects have no name (A11Y-03, own todo below)
-    assert.deepEqual(bad.filter(x => x !== 'combobox'), []);
+    assert.deepEqual(bad, []);
     await r.ctx.close();
   });
 
@@ -194,8 +193,8 @@ describe('a11y guards (S3-1)', () => {
 });
 
 // ---------- known failures (A11Y-nn in docs/a11y/stage3.md) ----------
-describe('a11y known failures (S3-1, todo until fixed)', () => {
-  test('A11Y-01 phone: a list row reached with Tab is on screen, not under the peek sheet (2.4.11, 2.4.7)', T('A11Y-01'), async () => {
+describe('a11y findings fixed in S3-2 (were todo in S3-1)', () => {
+  test('A11Y-01 phone: a list row reached with Tab is on screen, not under the peek sheet (2.4.11, 2.4.7)', async () => {
     const r = await open(B, '/', { viewport: PHONE, mobile: true }); const page = r.page;
     try {
       await page.focus('#ctaCity'); await page.keyboard.press('Tab'); await page.waitForTimeout(400);
@@ -205,7 +204,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-02 filter options tell their selected state (aria-pressed or radio checked) (4.1.2, 1.3.1)', T('A11Y-02'), async () => {
+  test('A11Y-02 filter options tell their selected state (aria-pressed or radio checked) (4.1.2, 1.3.1)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openFilter(page);
@@ -214,7 +213,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-03 every select has an accessible name (filter "ישוב", "when?" hour, town dialog) (4.1.2, 3.3.2)', T('A11Y-03'), async () => {
+  test('A11Y-03 every select has an accessible name (filter "ישוב", "when?" hour, town dialog) (4.1.2, 3.3.2)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       const bad = [];
@@ -225,7 +224,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-04 a search with no results is announced (the live result count is not emptied) (4.1.3)', T('A11Y-04'), async () => {
+  test('A11Y-04 a search with no results is announced (the live result count is not emptied) (4.1.3)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await page.fill('#q', 'קקקקזזזזז'); await page.waitForTimeout(400);
@@ -234,7 +233,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-05 Tab starts at a skip link or the search, not the map attribution / canvas; no English-only label (2.4.3, 2.4.1, 3.1.2)', T('A11Y-05'), async () => {
+  test('A11Y-05 Tab starts at a skip link or the search, not the map attribution / canvas; no English-only label (2.4.3, 2.4.1, 3.1.2)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       if (vendorPresent()) await mapReady(page).catch(() => {});
@@ -246,7 +245,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-06 map markers: closed / no-info letter >= 4.5:1 and shape >= 3:1 against the map (light and dark) (1.4.3, 1.4.11)', T('A11Y-06'), async () => {
+  test('A11Y-06 map markers: closed / no-info letter >= 4.5:1 and shape >= 3:1 against the map (light and dark) (1.4.3, 1.4.11)', async () => {
     const bad = [];
     for (const dark of [false, true]) {
       const r = await open(B, '/', { viewport: DESK, dark }); const page = r.page;
@@ -273,7 +272,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     assert.deepEqual(bad, []);
   });
 
-  test('A11Y-07 no empty heading while a place card is open (1.3.1, 2.4.6)', T('A11Y-07'), async () => {
+  test('A11Y-07 no empty heading while a place card is open (1.3.1, 2.4.6)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openCard(page);
@@ -282,7 +281,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-08 list sections are headings and place rows are list items (1.3.1)', T('A11Y-08'), async () => {
+  test('A11Y-08 list sections are headings and place rows are list items (1.3.1)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await page.click('#ctaCity'); await page.waitForSelector('#dlg.on'); await page.selectOption('#cSel', 'צפת'); await page.click('#cOk');
@@ -292,13 +291,13 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-09 no block elements (div) inside buttons – valid HTML for assistive tech (4.1.1 / 1.3.1)', T('A11Y-09'), async () => {
+  test('A11Y-09 no block elements (div) inside buttons – valid HTML for assistive tech (4.1.1 / 1.3.1)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try { assert.equal(await page.evaluate(() => document.querySelectorAll('button div, button p, button h1, button h2, button h3').length), 0); }
     finally { await r.ctx.close(); }
   });
 
-  test('A11Y-10 phone: pinch zoom is not blocked over the list sheet (touch-action allows pinch-zoom) (1.4.4)', T('A11Y-10'), async () => {
+  test('A11Y-10 phone: pinch zoom is not blocked over the list sheet (touch-action allows pinch-zoom) (1.4.4)', async () => {
     const r = await open(B, '/', { viewport: PHONE, mobile: true }); const page = r.page;
     try {
       const ta = await page.evaluate(() => ['.sheet', '.sbody', '.shead'].map(s => s + ':' + getComputedStyle(document.querySelector(s)).touchAction));
@@ -306,7 +305,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-11 forced colours (Windows contrast themes): a pressed chip looks different from an unpressed one (1.4.1, 1.4.11)', T('A11Y-11'), async () => {
+  test('A11Y-11 forced colours (Windows contrast themes): a pressed chip looks different from an unpressed one (1.4.1, 1.4.11)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await page.emulateMedia({ forcedColors: 'active' });
@@ -317,7 +316,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-12 a toast is still on screen after 3.5 s (2.2.1; proposed minimum 5 s)', T('A11Y-12'), async () => {
+  test('A11Y-12 a toast is still on screen after 3.5 s (2.2.1; proposed minimum 5 s)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openCard(page); await page.click('#fav'); await page.waitForTimeout(3500);
@@ -325,13 +324,13 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-13 the app links to an accessibility statement (IS 5568 / תקנה 35)', T('A11Y-13'), async () => {
+  test('A11Y-13 the app links to an accessibility statement (IS 5568 / תקנה 35)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try { assert.ok(await page.evaluate(() => [...document.querySelectorAll('#sbody a, #sbody button')].some(e => /הצהרת נגישות/.test(e.textContent)))); }
     finally { await r.ctx.close(); }
   });
 
-  test('A11Y-14 200% on a phone (195x422): dialog buttons fit the screen (1.4.4, 1.4.10)', T('A11Y-14'), async () => {
+  test('A11Y-14 200% on a phone (195x422): dialog buttons fit the screen (1.4.4, 1.4.10)', async () => {
     const r = await open(B, '/', { viewport: { width: 195, height: 422 }, mobile: true }); const page = r.page;
     try {
       await openFilter(page);
@@ -340,19 +339,19 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-15 card: the kashrut letter badge is hidden from screen readers like in the list (1.3.1)', T('A11Y-15'), async () => {
+  test('A11Y-15 card: the kashrut letter badge is hidden from screen readers like in the list (1.3.1)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try { await openCard(page); assert.equal(await page.getAttribute('#sbody .kbox .ks', 'aria-hidden'), 'true'); }
     finally { await r.ctx.close(); }
   });
 
-  test('A11Y-16 English map attribution is marked lang="en" (3.1.2)', T('A11Y-16'), async () => {
+  test('A11Y-16 English map attribution is marked lang="en" (3.1.2)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try { assert.equal(await page.evaluate(() => document.querySelector('.attr').closest('[lang]').getAttribute('lang')), 'en'); }
     finally { await r.ctx.close(); }
   });
 
-  test('A11Y-17 the filter button name tells how many filters are on (4.1.2, 1.3.1)', T('A11Y-17'), async () => {
+  test('A11Y-17 the filter button name tells how many filters are on (4.1.2, 1.3.1)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openFilter(page); await page.click('#dlg [data-hc="chabad"]'); await page.waitForTimeout(200); await closeDlg(page);
@@ -361,7 +360,7 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-18 while a dialog is open the page behind it is inert (not only aria-modal) (1.3.2, 2.4.3)', T('A11Y-18'), async () => {
+  test('A11Y-18 while a dialog is open the page behind it is inert (not only aria-modal) (1.3.2, 2.4.3)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openFilter(page);
@@ -369,12 +368,75 @@ describe('a11y known failures (S3-1, todo until fixed)', () => {
     } finally { await r.ctx.close(); }
   });
 
-  test('A11Y-19 icons inside named controls are hidden (no bare "img" in the card) (1.1.1)', T('A11Y-19'), async () => {
+  test('A11Y-19 icons inside named controls are hidden (no bare "img" in the card) (1.1.1)', async () => {
     const r = await open(B, '/', { viewport: DESK }); const page = r.page;
     try {
       await openCard(page);
       const n = await page.evaluate(() => [...document.querySelectorAll('button svg, a svg')].filter(s => !s.closest('[aria-hidden=true]') && s.getAttribute('aria-hidden') !== 'true').length);
       assert.equal(n, 0);
+    } finally { await r.ctx.close(); }
+  });
+});
+
+// ---------- S3-2 (map-ux): guards for what the fixes added ----------
+describe('a11y S3-2 guards', () => {
+  test('skip link: first Tab stop, Enter moves focus to the list heading (2.4.1)', async () => {
+    const r = await open(B, '/', { viewport: PHONE, mobile: true }); const page = r.page;
+    try {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'דילוג לרשימת המקומות');
+      const vis = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+      assert.ok(vis, 'skip link visible when focused');
+      await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'sTitle');
+      assert.equal(await page.evaluate(() => { const r = document.getElementById('skip').getBoundingClientRect(); return r.bottom <= 0; }), true, 'hidden again without focus');
+    } finally { await r.ctx.close(); }
+  });
+
+  test('phone: a tap (pointer focus) on a row does not pull the peek sheet up; only keyboard focus does (A11Y-01)', async () => {
+    const r = await open(B, '/', { viewport: PHONE, mobile: true }); const page = r.page;
+    try {
+      const tf = () => page.evaluate(() => document.getElementById('sheet').style.transform);
+      const before = await tf();
+      const box = await page.evaluate(() => { const r = document.getElementById('ctaGps').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.waitForTimeout(300);
+      await page.mouse.move(5, 5); await page.mouse.up(); // released elsewhere: no click
+      assert.equal(await tf(), before);
+    } finally { await r.ctx.close(); }
+  });
+
+  test('accessibility statement: opens from the list footer, contact is the footer e-mail, no placeholders, focus returns (A11Y-13)', async () => {
+    const r = await open(B, '/', { viewport: DESK }); const page = r.page;
+    try {
+      const mail = await page.getAttribute('#sbody .foot a[href^="mailto:"]', 'href');
+      await page.focus('#a11yBtn'); await page.keyboard.press('Enter'); await page.waitForSelector('#dlg.on'); await page.waitForTimeout(250);
+      assert.ok((await axNodes(page)).some(x => x.role === 'dialog' && x.name === 'הצהרת נגישות'));
+      const t = await page.textContent('#dlg');
+      assert.match(t, /מגבלות ידועות/); assert.match(t, /5568/);
+      assert.doesNotMatch(t, /\[|ימולא|רכז הנגישות|טלפון:/, 'no placeholder or invented contact');
+      assert.deepEqual(await page.$$eval('#dlg a[href^="mailto:"]', a => a.map(x => x.getAttribute('href'))), [mail]);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'a11yBtn');
+    } finally { await r.ctx.close(); }
+  });
+
+  test('map: Hebrew label, markers hidden from screen readers, legend of the marker shapes, closed marker smaller (A11Y-05, -20, -21)', async t => {
+    if (!vendorPresent()) return t.skip('no MapLibre in vendor/');
+    const r = await open(B, '/', { viewport: DESK, geo: { latitude: 32.9646, longitude: 35.4960 } }); const page = r.page;
+    try {
+      if (await mapReady(page) !== 'gl') return t.skip('GL map not available');
+      await page.evaluate(() => document.getElementById('meBtn').click());
+      await page.waitForFunction(() => document.querySelectorAll('#map .mk').length > 5 && !document.getElementById('mlegend').hidden, null, { timeout: 8000 });
+      const s = await page.evaluate(() => ({
+        label: document.querySelector('#map [aria-label]')?.getAttribute('aria-label'),
+        exposed: [...document.querySelectorAll('#map .mkw')].filter(m => !m.closest('[aria-hidden=true]')).length,
+        legend: document.getElementById('mlegend').textContent, legendHidden: document.getElementById('mlegend').getAttribute('aria-hidden'),
+        sizes: ['op', 'nu', 'closed'].map(k => { const m = [...document.querySelectorAll('#map .mk:not(.sel):not(.tw)')].find(e => k === 'closed' ? !e.matches('.op,.nu') : e.classList.contains(k)); return m ? m.getBoundingClientRect().width : null; }),
+      }));
+      assert.equal(s.label, 'מפה. כל המקומות שבמפה מופיעים גם ברשימה.');
+      assert.equal(s.exposed, 0);
+      assert.equal(s.legend, 'פתוחאין מידע על שעותסגור'); assert.equal(s.legendHidden, 'true');
+      if (s.sizes[2] != null) assert.ok(s.sizes[2] < (s.sizes[0] ?? s.sizes[1]), 'closed marker is smaller: ' + s.sizes);
     } finally { await r.ctx.close(); }
   });
 });

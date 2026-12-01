@@ -399,7 +399,7 @@ describe('card, favourites, recent', () => {
     assert.deepEqual(heads.slice(0, 1), ['הרשימה שלי']);
     assert.equal(await page.textContent('#sbody .item .nm'), nm, 'favourite first');
     // a second place -> recent chips (favourites are not repeated there)
-    await page.click('#sbody .sec-h:has-text("כל המקומות") ~ .item >> nth=0');
+    await page.click('#sbody .sec-h:has-text("כל המקומות") ~ .rows .item >> nth=0');
     await page.waitForSelector('.det'); const second = await page.textContent('.det h3');
     await page.keyboard.press('Escape'); await page.waitForSelector('#sbody .item');
     assert.deepEqual(await page.$$eval('[data-rec]', a => a.map(x => x.textContent)), [second]);
@@ -771,7 +771,7 @@ describe('S2-1 map-ux', () => {
     const { page } = r;
     await page.waitForFunction(() => document.getElementById('sTitle').textContent === 'קרוב אליך');
     await page.click('#more'); await page.click('#more');
-    const secs = await page.evaluate(() => { const out = []; let cur = null; for (const el of document.querySelectorAll('#sbody > *')) { if (el.classList.contains('sec-h')) { cur = { h: el.textContent, rows: [] }; out.push(cur); } else if (el.classList.contains('item') && cur) cur.rows.push({ u: el.dataset.u, ds: el.querySelector('.ds').textContent }); } return out; });
+    const secs = await page.evaluate(() => { const out = []; let cur = null; for (const el of document.querySelectorAll('#sbody .sec-h, #sbody .item')) { if (el.classList.contains('sec-h')) { cur = { h: el.textContent, rows: [] }; out.push(cur); } else if (el.classList.contains('item') && cur) cur.rows.push({ u: el.dataset.u, ds: el.querySelector('.ds').textContent }); } return out; });
     let approxSeen = 0;
     for (const s of secs.filter(s => /הליכה|ק״מ|רחוק/.test(s.h))) {
       let afterApprox = false;
@@ -992,7 +992,7 @@ describe('stage 2 QA', () => {
   test('QA2-2 keyboard: closing a card (Esc or "חזרה לרשימה") returns focus to its row', async () => {
     const r = await go('/', { viewport: DESK, time: TUE });
     const { page } = r;
-    await page.focus('#sbody .item:nth-of-type(3)'); const u = await page.evaluate(() => document.activeElement.dataset.u);
+    await page.focus('#sbody .rows > li:nth-of-type(3) .item'); const u = await page.evaluate(() => document.activeElement.dataset.u);
     await page.keyboard.press('Enter'); await page.waitForSelector('.det');
     await page.keyboard.press('Escape'); await page.waitForSelector('#sbody .item'); await page.waitForTimeout(150);
     assert.equal((await ae(page)).u, u, 'Esc: focus back on the row');
@@ -1106,7 +1106,7 @@ describe('stage 2 QA', () => {
 describe('S3-0 no-info places', () => {
   const exactP = p => !!(p.g && p.g.loc) && p.g.prec !== 'street' && !(p.g.q || []).includes('approx-loc');
   const NOINFO = 'אין מידע על שעות הפעילות';
-  const sections = page => page.evaluate(() => { const out = []; let cur = null; for (const el of document.querySelectorAll('#sbody > *')) { if (el.classList.contains('sec-h')) { cur = { h: el.textContent, rows: [] }; out.push(cur); } else if (el.classList.contains('item') && cur) { const s = el.querySelector('.l3 [class^="st-"]'); cur.rows.push({ u: el.dataset.u, s: s ? s.className.slice(3) : '', t: s ? s.textContent : '' }); } } return out; });
+  const sections = page => page.evaluate(() => { const out = []; let cur = null; for (const el of document.querySelectorAll('#sbody .sec-h, #sbody .item')) { if (el.classList.contains('sec-h')) { cur = { h: el.textContent, rows: [] }; out.push(cur); } else if (el.classList.contains('item') && cur) { const s = el.querySelector('.l3 [class^="st-"]'); cur.rows.push({ u: el.dataset.u, s: s ? s.className.slice(3) : '', t: s ? s.textContent : '' }); } } return out; });
   // a real Safed place with an exact point, open on Tuesday 12:30, loses its hours: the user stands next to it, so it is
   // closer than every open place; far open places ('רחוק יותר') must not come before it
   const live = () => { const places = structuredClone(DATA); const x = places.find(p => p.c === 'צפת' && p.k.startsWith('מסעדה') && exactP(p) && /[ys]/.test(st(p, TUE).s));
@@ -1143,8 +1143,10 @@ describe('S3-0 no-info places', () => {
       const mk = await page.$$eval('#map .mk.nu', a => a.map(m => ({ c: m.className, t: m.title })));
       assert.ok(mk.length >= 1 && mk.every(m => !/\bop\b/.test(m.c)), JSON.stringify(mk));
       assert.ok(mk.some(m => m.t === 'אין מידע על שעות הפעילות'));
-      const look = await page.$eval('#map .mk.nu', m => ({ op: getComputedStyle(m).opacity, dot: getComputedStyle(m, '::after').content }));
-      assert.notEqual(look.dot, 'none', 'no-info marker has a status dot'); assert.equal(look.op, '0.8');
+      // S3-2 (A11Y-06, A11Y-20): never faded; the status is a shape – no-info = a hollow ring, open = a filled dot
+      const look = await page.$eval('#map .mk.nu', m => { const a = getComputedStyle(m, '::after'); return { op: getComputedStyle(m).opacity, dot: a.content, fill: a.backgroundColor, ring: a.borderTopColor }; });
+      assert.notEqual(look.dot, 'none', 'no-info marker has a status mark'); assert.equal(look.op, '1');
+      assert.notEqual(look.fill, look.ring, 'hollow ring, not a filled dot');
     }
     await done(r);
   });
