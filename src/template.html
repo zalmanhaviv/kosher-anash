@@ -27,7 +27,9 @@
   /* type: Rubik, text 400/500, headings 600 */
   --font:"Rubik","Rubik Fallback",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   --fw-text:400;--fw-med:500;--fw-head:600;
-  --fs-xs:12px;--fs-sm:13px;--fs-md:14.5px;--fs-base:15px;--fs-input:16px;--fs-lg:18px;--fs-xl:24px;--fs-title2:22px;--fs-2xl:27px;--fs-mk:14px;--fs-mk-sel:19px;
+  /* text sizes in rem (A11Y-22): the browser's font-size setting scales the text; at the default 16px the look is the same
+     (12/13/14.5/15/16/18/24/22/27px). Marker letters stay px: they sit in fixed-size circles on the map */
+  --fs-xs:.75rem;--fs-sm:.8125rem;--fs-md:.90625rem;--fs-base:.9375rem;--fs-input:1rem;--fs-lg:1.125rem;--fs-xl:1.5rem;--fs-title2:1.375rem;--fs-2xl:1.6875rem;--fs-mk:14px;--fs-mk-sel:19px;
   --lh:1.45;--lh-tight:1.2;--ls-title:-.005em;
   /* spacing (4px scale) */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;
@@ -165,6 +167,10 @@ text{font-family:var(--font)!important}
 .foot .lnk{border:0;background:transparent;padding:0;font-size:inherit;font-weight:var(--fw-med);text-decoration:underline;text-underline-offset:3px}
 /* list structure for screen readers (A11Y-08, A11Y-09): same look as before */
 h3.sec-h{margin:0}
+/* short screens (400% zoom, phone on its side): the chip row sits at the top of the list and scrolls with it (A11Y-23) */
+.sbody>.chips{margin:0 calc(-1 * var(--s4)) var(--s1);padding:var(--s1) var(--s4)}
+/* a place with no phone: no dead tile, the actions share the row and the card says so in words (A11Y-26) */
+.acts.two{grid-template-columns:repeat(2,1fr)}
 .rows{list-style:none;margin:0;padding:0}
 .item .nm,.item .l2,.item .src{display:block}
 /* skip link (A11Y-05): off screen until it has keyboard focus, then above the search bar */
@@ -255,13 +261,15 @@ h3.sec-h{margin:0}
 .mkw.top .mkl{top:calc(50% + var(--s1));left:50%;transform:translateX(-50%)}
 .cl{min-width:var(--cl);height:var(--cl);border-radius:var(--r-pill);background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font:var(--fw-head) var(--fs-md)/1 var(--font);font-variant-numeric:tabular-nums;border:2px solid var(--pin-ring);box-shadow:var(--sh-mk);padding:0 var(--s2)}
 /* map legend for the marker shapes; hidden from screen readers like the markers (the list says it in words) */
-.mlegend{position:absolute;right:var(--s2);bottom:calc(var(--peek) + var(--s6));z-index:2;display:flex;gap:var(--s1) var(--s3);flex-wrap:wrap;align-items:center;max-width:calc(100% - var(--fab) - var(--s6));padding:var(--s1) var(--s2);border-radius:var(--r-sm);background:var(--glass-float);box-shadow:var(--sh-chip);font-size:var(--fs-xs);font-weight:var(--fw-med);color:var(--ink);direction:rtl;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.mlegend{position:absolute;right:var(--s2);bottom:max(calc(var(--peek) + var(--s6)),calc(var(--peek) + var(--s1) + var(--attr-h,0px)));z-index:2;display:flex;gap:var(--s1) var(--s3);flex-wrap:wrap;align-items:center;max-width:calc(100% - var(--fab) - var(--s6));padding:var(--s1) var(--s2);border-radius:var(--r-sm);background:var(--glass-float);box-shadow:var(--sh-chip);font-size:var(--fs-xs);font-weight:var(--fw-med);color:var(--ink);direction:rtl;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .mlegend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .mlegend i{position:relative;width:var(--lg-mk);height:var(--lg-mk);border-radius:50%;background:var(--products);border:2px solid var(--pin-ring);box-shadow:var(--sh-mk)}
 .mlegend i.lc{width:var(--lg-mk-closed);height:var(--lg-mk-closed);margin:0 2px}
 .mlegend i.op::after,.mlegend i.nu::after{content:"";position:absolute;top:-3px;left:-3px;width:var(--lg-dot);height:var(--lg-dot);border-radius:50%;background:var(--open);border:2px solid var(--pin-ring)}
 .mlegend i.nu::after{background:var(--pin-ring);border-color:var(--sub)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.mlegend{background:var(--glass-solid)}}
+/* the legend stays above the attribution even when it wraps (200% on a phone: QA3-3); --attr-h is measured by the script,
+   which also hides the legend when there is no room for it under the top bar (400%) */
 .me{width:18px;height:18px;border-radius:50%;background:var(--me);border:3px solid var(--pin-ring);box-shadow:0 0 0 var(--s2) var(--me-halo),var(--sh-mk)}
 
 /* ---------- desktop: side panel ---------- */
@@ -635,10 +643,10 @@ function render() {
   if (FUZZY && rows.length) top += `<div class="note">לא נמצאה התאמה מדוייקת ל״${esc(S.q.trim())}״. מוצגות תוצאות דומות.</div>`;
   if (S.open) top += `<div class="note">מוצגים מקומות ש${S.when ? 'פתוחים בזמן שבחרתם (' + wl + ')' : 'פתוחים עכשיו'} לפי שעות הפעילות ברשת, וגם מקומות שאין עליהם מידע על שעות הפעילות${(ME || S.city) && S.sort !== 'name' ? ', אחרי הפתוחים בכל קבוצת מרחק' : S.sort === 'name' ? '' : ', אחרי הפתוחים'}.</div>`;
   const slice = rows.slice(0, shown);
-  $('sbody').innerHTML = top + (slice.length ? listHTML(slice) : emptyHTML())
+  setBody(top + (slice.length ? listHTML(slice) : emptyHTML())
     + (rows.length > shown ? `<button class="more" id="more">עוד ${nPl(Math.min(40, rows.length - shown))}</button>` : '')
     + ((INST || (IOS && !STANDALONE)) ? '<button class="more" id="inst">הוספה למסך הבית</button>' : '')
-    + `<div class="foot">המאגר עודכן לאחרונה ב־${esc(fmtDate(DATA_UPDATED))}. המקומות והכשרויות מתוך מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה. יש לבדוק את תעודת הכשרות במקום. שעות, טלפונים ומיקומים: Google Maps ו-OpenStreetMap. כדאי לוודא שעות לפני שיוצאים. עדכונים: <a href="mailto:${MAIL}">${MAIL}</a><br>פרטיות: המיקום שלך משמש רק במכשיר, לחישוב המרחק. הוא לא נשלח ולא נשמר. אריחי המפה של האזור שבמסך נטענים מ-OpenFreeMap, והנתונים מ-GitHub. אין מעקב ואין פרסומות.<br><button type="button" class="lnk" id="a11yBtn">הצהרת נגישות</button></div>`;
+    + `<div class="foot">המאגר עודכן לאחרונה ב־${esc(fmtDate(DATA_UPDATED))}. המקומות והכשרויות מתוך מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה. יש לבדוק את תעודת הכשרות במקום. שעות, טלפונים ומיקומים: Google Maps ו-OpenStreetMap. כדאי לוודא שעות לפני שיוצאים. עדכונים: <a href="mailto:${MAIL}">${MAIL}</a><br>פרטיות: המיקום שלך משמש רק במכשיר, לחישוב המרחק. הוא לא נשלח ולא נשמר. אריחי המפה של האזור שבמסך נטענים מ-OpenFreeMap, והנתונים מ-GitHub. אין מעקב ואין פרסומות.<br><button type="button" class="lnk" id="a11yBtn">הצהרת נגישות</button></div>`);
   if ($('ctaGps')) $('ctaGps').onclick = gps;
   if ($('instY')) $('instY').onclick = doInstall;
   if ($('instN')) $('instN').onclick = () => { LS.set('kl3_instx', 1); render(); };
@@ -668,6 +676,23 @@ function emptyHTML() {
   return `<div class="empty"><b>${what}</b>${opts.length ? 'אפשר להרחיב:' + opts.map((x, i) => `<button class="btn ghost" data-widen="${i}">${esc(x.label)} · ${x.n}</button>`).join('') : (S.q.trim() ? 'נסו מילה אחרת או פחות סינונים.' : 'נסו פחות סינונים.')}<button class="btn ghost" id="clr">ניקוי סינון</button></div>`;
 }
 
+// Short screens (400% zoom of a desktop, a phone on its side): the chip row moves from the top bar to the top of the
+// list and scrolls with it, so the bar is only the search field and the list gets the room (A11Y-23). Same chips, same
+// handlers; the list content is replaced around the row (setBody), never the row itself, so a focused chip keeps focus.
+const SHORT = matchMedia('(max-width:899px) and (max-height:420px)');
+function setBody(html) {
+  const sb = $('sbody'), ch = $('chips');
+  if (ch.parentNode !== sb) { sb.innerHTML = html; return; }
+  for (const n of [...sb.childNodes]) if (n !== ch) n.remove();
+  sb.insertAdjacentHTML('beforeend', html);
+}
+function placeChips() {
+  const sb = $('sbody'), ch = $('chips');
+  if (SHORT.matches && ch.parentNode !== sb) sb.prepend(ch);
+  else if (!SHORT.matches && ch.parentNode === sb) document.querySelector('.topbar').appendChild(ch);
+}
+placeChips();
+
 // ---------- detail ----------
 const fmtHrs = v => /^0?0:00\s*[–-]\s*24:00$/.test(v.trim()) ? 'פתוח 24 שעות' : v.replace(/(^|[^\d])(\d):(\d\d)/g, (_, a, h, m) => a + '0' + h + ':' + m);
 // keyboard / screen reader: a card opened by the user takes focus on its heading; closing it gives focus back to the row
@@ -684,7 +709,17 @@ function cardOrigin(p) {
 function focusBack() {
   const sb = $('sbody'), el = cardFrom && sb.querySelector(cardFrom); cardFrom = null;
   appFocus(el || $('sTitle'), { preventScroll: true });
-  if (el) { const r = el.getBoundingClientRect(), b = sb.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) sb.scrollTop += r.top - b.top - (b.height - r.height) / 2; }
+  if (el) rowInView(el);
+}
+// the row is placed in the part of the list that is on screen: below half/peek the list box runs past the bottom edge,
+// so it is cut to the screen (QA3-5). If the list cannot scroll that far (a row near its end), the sheet goes up to full.
+function rowInView(el) {
+  const sb = $('sbody');
+  const place = cut => { const r = el.getBoundingClientRect(), b = sb.getBoundingClientRect(), bot = cut ? Math.min(b.bottom, innerHeight) : b.bottom;
+    if (r.top < b.top || r.bottom > bot) sb.scrollTop += r.top - b.top - (bot - b.top - r.height) / 2;
+    const r2 = el.getBoundingClientRect(); return r2.top >= b.top - 1 && r2.bottom <= bot + 1; };
+  if (place(true) || wide() || snapName === 'full') return;
+  snap('full'); place(false); // the transform is still moving; the list box and the row move together, so measure within the box
 }
 // quiet: opened by the page itself (a shared ?p= link on load), not by the user: focus is not moved
 function detail(p, keepScroll, quiet) {
@@ -703,23 +738,23 @@ function detail(p, keepScroll, quiet) {
   const hrs = g.week && g.week.length === 7 ? DAYS.map((n, i) => { const v = dayHrs(i); const cls = i===today ? 't' : ''; return `<span class="${cls}">${n}</span><span class="${cls}">${/\d/.test(v) ? v.split(/,\s*/).map(x => `<bdi>${esc(x)}</bdi>`).join(', ') : esc(v)}</span>`; }).join('') : '';
   const fri = now.getDay() === 5 || now.getDay() === 4 ? (() => { const ll2 = LLof(p); if (!ll2) return ''; const f = new Date(now); f.setDate(f.getDate() + (5 - f.getDay())); return `<div class="src">הדלקת נרות ב${esc(p.c)} ביום שישי: ${esc(candles(p.c, ll2, f))}</div>`; })() : '';
   $('sTitle').textContent = ''; $('sSub').textContent = ''; $('sTitle').closest('.stitle').hidden = true; document.title = p.n + ' – ' + APP;
-  $('sbody').innerHTML = `<div class="det">
+  setBody(`<div class="det">
     <button class="back" id="back">${IC.back}חזרה לרשימה</button>
     <div class="hd"><h3 id="detT" tabindex="-1">${esc(p.n)}</h3><button class="fav" id="fav" aria-pressed="${isFav(p)}" aria-label="שמירה ברשימה שלי">${starSVG(isFav(p))}</button></div>
     <div class="addr">${p.s ? esc(p.s + ', ' + p.c) : esc(p.c) + ' · אין כתובת במאגר'}</div>
     ${exact(p) ? '' : `<div class="src">${hasLoc(p) ? 'המיקום במפה משוער (ברמת הרחוב).' : 'המיקום במפה משוער (לפי מרכז הישוב).'}</div>`}
-    <div class="row">${st.t ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}${distTxt(p, d) ? `<span>${esc(distTxt(p, d))}</span>` : ''}<span style="color:var(--sub)">${esc(p.f + (p.t.length ? ', ' + p.t.join('/') : ''))}</span></div>
-    <div class="acts">
+    <div class="row">${st.t ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}${distTxt(p, d) ? `<span>${esc(distTxt(p, d))}</span>` : ''}<span style="color:var(--sub)">${esc(p.f + (p.t.length ? ', ' + p.t.join('/') : ''))}</span>${phone ? '' : '<span>אין טלפון</span>'}</div>
+    <div class="acts${phone ? '' : ' two'}">
       <a class="pri" href="${waze}" target="_blank" rel="noopener" aria-label="ניווט (נפתח בחלון חדש)">${IC.nav}ניווט</a>
       <a href="${gmu}" target="_blank" rel="noopener" aria-label="גוגל מפות (נפתח בחלון חדש)">${IC.gm}גוגל מפות</a>
       <button type="button" id="share">${IC.share}שיתוף</button>
-      ${phone ? `<a href="tel:${esc(phone.replace(/[^\d+]/g,''))}" aria-label="חיוג ${esc(phone)}">${IC.tel}<span>חיוג <small>${esc(phone)}</small></span></a>` : `<a class="off">${IC.tel}אין טלפון</a>`}
+      ${phone ? `<a href="tel:${esc(phone.replace(/[^\d+]/g,''))}" aria-label="חיוג ${esc(phone)}">${IC.tel}<span>חיוג <small>${esc(phone)}</small></span></a>` : ''}
     </div>
     <div class="kbox"><span class="ks b-${p.hc}" aria-hidden="true">${HL[p.hc]}</span><div><div class="kt">כשרות</div><div class="kn">${esc(p.h || HC[p.hc])}</div><div class="ksrc">לפי מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה</div></div></div>
     <div class="dl"><h4>שעות פתיחה${hrs && dayHrs(today) ? ' · היום: <bdi>' + esc(dayHrs(today)) + '</bdi>' : ''}</h4>${hrs ? `<div class="hrs">${hrs}</div>` : p.fri ? `<div>פתוח בליל שישי (לפי המאגר), השעות לא ידועות</div>` : `<div style="color:var(--sub);font-weight:600">${NOINFO}</div>`}${doubtful(p) ? `<div class="src"><span class="stale">${DOUBT}</span></div>` : ''}${hrs || g.src === 'osm' ? srcLine(g) : ''}${fri}</div>
     <div class="report-slot" aria-hidden="true"></div>
     <p class="warn">יש לבדוק את תעודת הכשרות במקום העסק.</p>
-  </div>`;
+  </div>`);
   $('back').onclick = closeCard;
   $('share').onclick = () => sharePlace(p, gmu);
   $('fav').onclick = () => { toggleFav(p); const on = isFav(p); $('fav').setAttribute('aria-pressed', on); $('fav').innerHTML = starSVG(on); toast(on ? 'נשמר ברשימה שלי' : 'הוסר מהרשימה שלי'); };
@@ -743,7 +778,23 @@ const SNAP = { peek: () => innerHeight - 168, half: () => Math.max(innerHeight *
 let snapName = 'peek';
 const wide = () => matchMedia('(min-width:900px)').matches;
 function sheetY(name) { const h = $('sheet').offsetHeight; return Math.max(0, h - (innerHeight - SNAP[name]())); }
-function snap(name) { snapName = name; if (wide()) return; $('sheet').style.transform = `translateY(${name === 'full' ? 0 : sheetY(name)}px)`; $('meBtn').style.bottom = (name === 'peek' ? 180 : innerHeight - SNAP[name]() + 12) + 'px'; syncHist(); }
+function snap(name) { snapName = name; coverInert(); if (wide()) return; $('sheet').style.transform = `translateY(${name === 'full' ? 0 : sheetY(name)}px)`; fabPos(); syncHist(); }
+function fabPos() { if (!wide()) $('meBtn').style.bottom = (snapName === 'peek' ? Math.max(180, overAttr()) : innerHeight - SNAP[snapName]() + 12) + 'px'; }
+// at peek the location button sits above the map attribution when the attribution is wide enough to reach under it
+// (200% on a phone: it wraps to the full width), so the licence links are never covered (QA3-3)
+function overAttr() {
+  const a = document.querySelector('#map .attr'), r = a && a.getBoundingClientRect();
+  return r && r.width && r.left < $('meBtn').getBoundingClientRect().right ? Math.ceil(innerHeight - r.top + tok('--s1')) : 0;
+}
+// phone: what the sheet covers is no Tab stop (QA3-2, WCAG 2.4.11). Full height covers the whole map and puts the
+// location button behind the top bar; above peek the sheet covers the map attribution (it sits just above peek).
+// The attribution stays on screen (licence); only keyboard focus skips it while it is covered. Dialogs: bgInert.
+function coverInert() {
+  if (dlgOpen()) return; // the dialog keeps the whole page inert; released in closeDlg
+  const ph = !wide(), full = ph && snapName === 'full';
+  $('map').inert = full; $('meBtn').inert = full;
+  const a = document.querySelector('#map .attr'); if (a) a.inert = ph && snapName !== 'peek';
+}
 (() => {
   const sh = $('sheet'); let y0 = null, t0 = 0, base = 0;
   const cur = () => { const m = /translateY\((-?[\d.]+)px\)/.exec(sh.style.transform); return m ? +m[1] : 0; };
@@ -782,7 +833,7 @@ async function initMap() {
   { const a = document.createElement('div'); a.className = 'attr'; a.lang = 'en'; a.innerHTML = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'; $('map').appendChild(a);
     // legend of the marker shapes (A11Y-20); shown only while single markers are on the map (paint)
     const lg = document.createElement('div'); lg.className = 'mlegend'; lg.id = 'mlegend'; lg.hidden = true; lg.setAttribute('aria-hidden', 'true');
-    lg.innerHTML = '<span><i class="op"></i>פתוח</span><span><i class="nu"></i>אין מידע על שעות</span><span><i class="lc"></i>סגור</span>'; $('map').appendChild(lg); }
+    lg.innerHTML = '<span><i class="op"></i>פתוח</span><span><i class="nu"></i>אין מידע על שעות</span><span><i class="lc"></i>סגור</span>'; $('map').appendChild(lg); snap(snapName); }
   if (!(await loadML())) return fallbackMap();
   try { Promise.resolve(maplibregl.setRTLTextPlugin('/vendor/rtl-text.mjs', true)).catch(() => {}); } catch {}
   let loaded = false;
@@ -823,6 +874,16 @@ function putMk(key, html, cls, ll, onclick, pid) {
 }
 // desktop: pointing at a list row lifts its marker on the map
 const hoverMk = (pid, on) => { for (const o of MK.values()) if (o.pid === pid) { o.el.classList.toggle('hov', on); o.el.classList.toggle('top', on || o.el.querySelector('.mk.sel') != null); const mk = o.el.querySelector('.mk'); if (mk) mk.style.scale = on ? '1.3' : ''; } };
+// the legend sits above the attribution, whatever its height (QA3-3), and is hidden when the top bar would cover it
+// (400% zoom): markers and the list say the same in words
+function fitLegend() {
+  const lg = $('mlegend'), a = document.querySelector('#map .attr'); if (!lg) return;
+  if (a) document.documentElement.style.setProperty('--attr-h', a.offsetHeight + 'px');
+  fabPos(); // the attribution's height can change once the font has arrived
+  if (lg.hidden) return;
+  const r = lg.getBoundingClientRect(), t = document.querySelector('.topbar').getBoundingClientRect();
+  if (r.top < t.bottom + tok('--s1') && r.left < t.right && r.right > t.left) lg.hidden = true;
+}
 function paint() {
   if (mapMode === 'svg') return drawSvg();
   if (!map || mapMode !== 'gl') return;
@@ -831,7 +892,7 @@ function paint() {
   if (meMk) { meMk.remove(); meMk = null; }
   if (ME) meMk = new maplibregl.Marker({ element: mkEl('<div class="me"></div>') }).setLngLat([ME.lng, ME.lat]).addTo(map);
   const z = map.getZoom(), b = map.getBounds();
-  if ($('mlegend')) $('mlegend').hidden = z < 11.5;
+  if ($('mlegend')) { $('mlegend').hidden = z < 11.5; fitLegend(); }
   const base = rows.filter(r => r.st.s !== 'x' || r.p.id === sel);
   const list = sel != null && !base.some(r => r.p.id === sel) ? base.concat([{ p: PLACES[sel], st: status(PLACES[sel]) }]) : base;
   if (z < 11.5) {
@@ -903,7 +964,7 @@ let lastFocus = null;
 const dlgOpen = () => $('dlg').classList.contains('on');
 const focusKey = el => el && el.closest && el.closest('#dlg') ? [...el.attributes].filter(a => a.name === 'id' || a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('') : '';
 // the page behind an open dialog is inert, not only aria-modal (A11Y-18); released before focus goes back
-const bgInert = on => ['skip', 'sheet', 'meBtn', 'map', 'svgmap'].map($).concat(document.querySelector('.topbar')).forEach(e => { if (e) e.inert = on; });
+const bgInert = on => { ['skip', 'sheet', 'meBtn', 'map', 'svgmap'].map($).concat(document.querySelector('.topbar')).forEach(e => { if (e) e.inert = on; }); if (!on) coverInert(); };
 function openDlg(html) {
   const d = $('dlg'), again = dlgOpen(), key = again ? focusKey(document.activeElement) : '';
   if (!again) lastFocus = document.activeElement;
@@ -1047,8 +1108,8 @@ function fridayBanner(now) {
   if (dw === 5 && hhmm(now.getHours()*60 + now.getMinutes()) >= t) return '';
   const dn = dayName(f); return `<div class="shab">הדלקת נרות ב${esc(city)} ${dn === 'היום' || dn === 'מחר' ? dn : 'ביום שישי'}: ${esc(t)}</div>`;
 }
-// Accessibility statement (A11Y-13, IS 5568 / תקנה 35). Text: docs/a11y/statement.md, with the limitations as they
-// are after S3-2. Contact = the footer e-mail only; the owner may add a coordinator name and phone (HANDOFF).
+// Accessibility statement (A11Y-13, IS 5568 / תקנה 35). Text: docs/a11y/statement.md (kept the same), with the
+// limitations as they are after S3-3. Contact = the footer e-mail only; the owner may add a coordinator name and phone (HANDOFF).
 const STATEMENT_DATE = '2026-12-01';
 function statementDlg() {
   const li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>';
@@ -1061,12 +1122,10 @@ function statementDlg() {
       'מצב כהה לפי הגדרת המכשיר. הטקסטים עומדים ביחס ניגודיות של 4.5:1 לפחות, בבהיר ובכהה.',
       'הכשרות מוצגת גם במילים, לא רק בצבע או באות. גם הסטטוס (פתוח, סגור, אין מידע על שעות) כתוב במילים. במפה הסטטוס מסומן גם בצורה, עם מקרא: נקודה מלאה – פתוח, טבעת – אין מידע על שעות, סמן קטן בלי נקודה – סגור.',
       'כפתורים בגודל 44 פיקסלים לפחות.',
-      'אפשר להגדיל את התצוגה בהגדרות הדפדפן עד 400% בלי לגלול לצדדים, ובטלפון אפשר להגדיל בצביטה גם מעל הרשימה.',
+      'אפשר להגדיל את התצוגה בהגדרות הדפדפן עד 400% בלי לגלול לצדדים, או להגדיל רק את הטקסט בהגדרת גודל הגופן של הדפדפן. במסך נמוך (למשל בהגדלה של 400%) שורת הסינון המהיר עוברת לראש הרשימה ונגללת איתה. בטלפון אפשר להגדיל בצביטה גם מעל הרשימה.',
       'מי שביקש במכשיר להפחית תנועה – האפליקציה לא מציגה אנימציות.'])}</div>
     <div class="fg stmt"><h4>מגבלות ידועות</h4>${li([
       'סמני המפה אינם פועלים במקלדת ואינם מוקראים. כל מה שבמפה זמין ברשימה.',
-      'הגדרת גודל הגופן בדפדפן (להבדיל מהגדלת התצוגה) עדיין לא משנה את גודל הטקסט.',
-      'בהגדלה של 400% שורת החיפוש והסינון המהיר תופסות חלק גדול מהמסך.',
       'טקסט הכשרות, שמות המקומות והכתובות מוצגים כפי שהם במאגר מסעדות לאנ״ש חב״ד. השעות, הטלפונים והמיקומים מגוגל מפות ומ-OpenStreetMap, ואריחי המפה מ-OpenFreeMap. איננו שולטים בנגישות של שירותים חיצוניים אלה (למשל Waze וגוגל מפות, שנפתחים מכפתור "ניווט").',
       'האפליקציה עוד לא נבדקה עם כל קוראי המסך במכשירים אמיתיים.'])}</div>
     <div class="fg stmt"><h4>נתקלתם בבעיה?</h4><p>נשמח לשמוע ולתקן. כתבו לנו: <a href="mailto:${MAIL}">${MAIL}</a><br>כדאי לציין באיזה מכשיר ודפדפן השתמשתם, ומה ניסיתם לעשות.</p>
@@ -1098,13 +1157,25 @@ $('cOpen').onclick = () => { S.open = !S.open; if (S.open) S.fri = false; sel = 
 $('cFri').onclick = () => { S.fri = !S.fri; if (S.fri) { S.open = false; S.when = null; } sel = null; shown = 40; render(); };
 document.querySelectorAll('.chip[data-t]').forEach(b => b.onclick = () => { const v = b.dataset.t; S.t = S.t.includes(v) ? S.t.filter(x=>x!==v) : [...S.t, v]; sel = null; shown = 40; render(); });
 document.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { S.food = S.food === b.dataset.f ? '' : b.dataset.f; S.kind = 'מסעדה'; sel = null; shown = 40; render(); });
+// chip row (side-scrolling, RTL): a chip that gets focus is scrolled fully into the visible part of the row, with room
+// for the focus ring (QA3-4). The visible part is the row's box cut to the screen (on a phone the row runs edge to edge).
+function chipInView(el) {
+  const box = $('chips'), r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), pad = tok('--s2');
+  const lo = Math.max(b.left, 0) + pad, hi = Math.min(b.right, innerWidth) - pad;
+  if (r.left < lo) box.scrollLeft -= lo - r.left; else if (r.right > hi) box.scrollLeft += r.right - hi;
+}
+$('chips').addEventListener('focusin', e => { const c = e.target.closest('.chip'); if (!c) return; chipInView(c); requestAnimationFrame(() => chipInView(c)); });
+// skip link: moves focus itself, so the address gets no '#sTitle' and history no extra entry (that entry used to take
+// focus to the list heading on the next step back and could reopen a card: QA3-1). With a card open, it goes back to
+// the list (the card's own history entry is stepped back as with "חזרה לרשימה").
+$('skip').onclick = e => { e.preventDefault(); if (sel != null) { sel = null; cardFrom = null; render(); } $('sTitle').focus({ preventScroll: true }); };
 $('fBtn').onclick = filters;
 $('cWhen').onclick = whenDlg;
 $('meBtn').onclick = () => ME && map ? ease({ center:[ME.lng, ME.lat], zoom:15 }) : gps();
 $('sbody').addEventListener('mouseover', e => { const it = e.target.closest('.item'); if (it && wide()) hoverMk(+it.dataset.id, true); });
 $('sbody').addEventListener('mouseout', e => { const it = e.target.closest('.item'); if (it && wide() && !it.contains(e.relatedTarget)) hoverMk(+it.dataset.id, false); });
 $('sbody').addEventListener('click', e => { const it = e.target.closest('.item'); if (it) return detail(PLACES[+it.dataset.id]); const rc = e.target.closest('[data-rec]'); if (rc) { const p = byU(rc.dataset.rec); if (p) detail(p); } });
-addEventListener('resize', () => { measureTop(); snap(snapName); map && map.resize(); });
+addEventListener('resize', () => { placeChips(); measureTop(); snap(snapName); map && map.resize(); if (map && mapMode === 'gl') paint(); });
 measureTop();
 if (window.ResizeObserver) new ResizeObserver(() => { const g = topGap; measureTop(); if (g !== topGap) snap(snapName); }).observe(document.querySelector('.topbar'));
 // Statuses refresh every minute and when the app comes back to the screen. The refresh keeps what the user is doing:
