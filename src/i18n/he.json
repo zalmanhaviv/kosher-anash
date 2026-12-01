@@ -2,8 +2,8 @@
   "_meta": {
     "lang": "he",
     "dir": "rtl",
-    "status": "S3-1: extracted from src/template.html and src/logic.js (main 546399e). Not wired: the app still uses its own literals. Source of truth for wording stays docs/terms.md.",
-    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count",
+    "status": "S3-1: extracted from src/template.html and src/logic.js (main 546399e). Not wired: the app still uses its own literals. Source of truth for wording stays docs/terms.md. S3-2: the proposed a11y.* strings are in the app now and moved to their sections (app, map, buttons, list, footer, statement).",
+    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address",
     "not_here": "Data values are never translated: kashrut body (p.h), place names, streets, towns, food/kind values used as filter keys (data/schema.json)."
   },
   "app": {
@@ -11,7 +11,8 @@
     "title": "כשר לאנ״ש – מסעדות כשרות לידך",
     "description": "מסעדות כשרות לאנ״ש לידך: מה פתוח עכשיו, הכשרות כפי שבמאגר מסעדות לאנ״ש חב״ד, ומרחק. גם לתכנון יום שישי.",
     "og_title": "כשר לאנ״ש – מסעדות כשרות לידך",
-    "og_description": "מה פתוח עכשיו, הכשרות והמרחק. לפי מאגר מסעדות לאנ״ש חב״ד."
+    "og_description": "מה פתוח עכשיו, הכשרות והמרחק. לפי מאגר מסעדות לאנ״ש חב״ד.",
+    "skip_to_list": "דילוג לרשימת המקומות"
   },
   "search": {
     "placeholder": "חיפוש מקום, אוכל או רחוב",
@@ -57,7 +58,11 @@
     "show": "הצגה",
     "clear": "ניקוי",
     "show_n": "הצגת {n} מקומות",
-    "now": "עכשיו"
+    "now": "עכשיו",
+    "filter_active": "סינון, {n} פעילים",
+    "navigate_label": "ניווט (נפתח בחלון חדש)",
+    "google_maps_label": "גוגל מפות (נפתח בחלון חדש)",
+    "close": "סגירה"
   },
   "list": {
     "region_label": "תוצאות",
@@ -94,7 +99,8 @@
     "cta_title": "מה קרוב אליך?",
     "cta_text": "נציג קודם את המקומות הכי קרובים.",
     "install_title": "להוסיף למסך הבית?",
-    "install_text": "נפתח מהר, גם כשהקליטה חלשה."
+    "install_text": "נפתח מהר, גם כשהקליטה חלשה.",
+    "similar_suffix": " · תוצאות דומות"
   },
   "empty": {
     "none": "לא נמצאו מקומות",
@@ -155,7 +161,11 @@
   },
   "map": {
     "approx_badge_title": "{n} מקומות בלי מיקום מדוייק ב{town}",
-    "approx_badge_label": "{count} ב{town}"
+    "approx_badge_label": "{count} ב{town}",
+    "label": "מפה. כל המקומות שבמפה מופיעים גם ברשימה.",
+    "legend_open": "פתוח",
+    "legend_noinfo": "אין מידע על שעות",
+    "legend_closed": "סגור"
   },
   "filter": {
     "title": "סינון",
@@ -223,7 +233,8 @@
   "footer": {
     "updated": "המאגר עודכן לאחרונה ב־{date}.",
     "sources": "המקומות והכשרויות מתוך מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה. יש לבדוק את תעודת הכשרות במקום. שעות, טלפונים ומיקומים: Google Maps ו-OpenStreetMap. כדאי לוודא שעות לפני שיוצאים. עדכונים:",
-    "privacy": "פרטיות: המיקום שלך משמש רק במכשיר, לחישוב המרחק. הוא לא נשלח ולא נשמר. אריחי המפה של האזור שבמסך נטענים מ-OpenFreeMap, והנתונים מ-GitHub. אין מעקב ואין פרסומות."
+    "privacy": "פרטיות: המיקום שלך משמש רק במכשיר, לחישוב המרחק. הוא לא נשלח ולא נשמר. אריחי המפה של האזור שבמסך נטענים מ-OpenFreeMap, והנתונים מ-GitHub. אין מעקב ואין פרסומות.",
+    "statement_link": "הצהרת נגישות"
   },
   "hours": {
     "no_info": "אין מידע על שעות הפעילות",
@@ -250,18 +261,54 @@
     "friday_prefix": "בשישי {list}",
     "shabbat_food": "אוכל לשבת · {label}"
   },
-  "days": ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"],
-  "months": ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"],
-  "a11y": {
-    "_proposed": "Proposed strings for the fixes in docs/a11y/stage3.md (not yet in the app)",
-    "skip_to_list": "דילוג לרשימת המקומות",
-    "map_label": "מפה. כל המקומות שבמפה מופיעים גם ברשימה.",
-    "filter_active": "סינון, {n} פעילים",
-    "results_none": "לא נמצאו מקומות",
-    "external_link": "(נפתח בחלון חדש)",
-    "statement_link": "הצהרת נגישות",
-    "map_legend_open": "פתוח",
-    "map_legend_noinfo": "אין מידע על שעות",
-    "map_legend_closed": "סגור"
+  "days": [
+    "ראשון",
+    "שני",
+    "שלישי",
+    "רביעי",
+    "חמישי",
+    "שישי",
+    "שבת"
+  ],
+  "months": [
+    "ינואר",
+    "פברואר",
+    "מרץ",
+    "אפריל",
+    "מאי",
+    "יוני",
+    "יולי",
+    "אוגוסט",
+    "ספטמבר",
+    "אוקטובר",
+    "נובמבר",
+    "דצמבר"
+  ],
+  "statement": {
+    "title": "הצהרת נגישות",
+    "intro": "כשר לאנ״ש נבנה כדי שכל אחד יוכל למצוא מקום כשר בקלות, גם בעזרת מקלדת, קורא מסך או הגדלה. אנחנו פועלים להתאים את האפליקציה לתקן הישראלי 5568 ולהנחיות WCAG 2.2 ברמה AA.",
+    "done_title": "מה עשינו",
+    "done": [
+      "כל המקומות שבמפה מופיעים גם ברשימה. הרשימה היא הדרך המלאה לשימוש באפליקציה במקלדת ובקורא מסך: פתיחת כרטיס מקום, ניווט, חיוג, שיתוף ושמירה. בתחילת הדף יש קישור \"דילוג לרשימת המקומות\".",
+      "אפשר לעבור על כל הכפתורים במקלדת (Tab), לפתוח ב-Enter ולסגור כרטיס או חלון ב-Esc. המיקוד מסומן במסגרת בולטת וחוזר למקום שממנו יצאתם. בטלפון עם מקלדת, הרשימה נפתחת כשהמיקוד מגיע אליה.",
+      "כפתורים ושדות מקבלים שמות בעברית, ואפשרויות הסינון מכריזות אם הן בחורות. מספר התוצאות מוכרז כשהוא משתנה, גם כשלא נמצא אף מקום.",
+      "מצב כהה לפי הגדרת המכשיר. הטקסטים עומדים ביחס ניגודיות של 4.5:1 לפחות, בבהיר ובכהה.",
+      "הכשרות מוצגת גם במילים, לא רק בצבע או באות. גם הסטטוס (פתוח, סגור, אין מידע על שעות) כתוב במילים. במפה הסטטוס מסומן גם בצורה, עם מקרא: נקודה מלאה – פתוח, טבעת – אין מידע על שעות, סמן קטן בלי נקודה – סגור.",
+      "כפתורים בגודל 44 פיקסלים לפחות.",
+      "אפשר להגדיל את התצוגה בהגדרות הדפדפן עד 400% בלי לגלול לצדדים, ובטלפון אפשר להגדיל בצביטה גם מעל הרשימה.",
+      "מי שביקש במכשיר להפחית תנועה – האפליקציה לא מציגה אנימציות."
+    ],
+    "limits_title": "מגבלות ידועות",
+    "limits": [
+      "סמני המפה אינם פועלים במקלדת ואינם מוקראים. כל מה שבמפה זמין ברשימה.",
+      "הגדרת גודל הגופן בדפדפן (להבדיל מהגדלת התצוגה) עדיין לא משנה את גודל הטקסט.",
+      "בהגדלה של 400% שורת החיפוש והסינון המהיר תופסות חלק גדול מהמסך.",
+      "טקסט הכשרות, שמות המקומות והכתובות מוצגים כפי שהם במאגר מסעדות לאנ״ש חב״ד. השעות, הטלפונים והמיקומים מגוגל מפות ומ-OpenStreetMap, ואריחי המפה מ-OpenFreeMap. איננו שולטים בנגישות של שירותים חיצוניים אלה (למשל Waze וגוגל מפות, שנפתחים מכפתור \"ניווט\").",
+      "האפליקציה עוד לא נבדקה עם כל קוראי המסך במכשירים אמיתיים."
+    ],
+    "contact_title": "נתקלתם בבעיה?",
+    "contact": "נשמח לשמוע ולתקן. כתבו לנו: {email}",
+    "contact_tip": "כדאי לציין באיזה מכשיר ודפדפן השתמשתם, ומה ניסיתם לעשות.",
+    "updated": "ההצהרה עודכנה ב־{date}."
   }
 }

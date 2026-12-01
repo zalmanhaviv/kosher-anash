@@ -22,6 +22,12 @@ PAIRS = [
     ('ink', 'glass-chip/map-bg', 'chip text over the map'), ('brand', 'glass-float/map-bg', 'location button'),
     ('toast-ink', 'toast-bg/bg', 'toast'), ('ink', 'attr-bg/map-bg', 'map attribution'),
     ('ink', 'map-halo', 'marker name label'), ('ink', 'surface-hover', 'row text on hover'),
+    # map markers are never faded (S3-2, A11Y-06): the letter is covered above (on-k / products); the shape against the map
+    # and the status marks are non-text, 3:1 (WCAG 1.4.11)
+    ('chabad', 'map-bg', 'marker shape חב״ד on the map', 3), ('eda', 'map-bg', 'marker shape העדה on the map', 3),
+    ('landa', 'map-bg', 'marker shape לנדא on the map', 3), ('products', 'map-bg', 'marker ring מוצרים on the map', 3),
+    ('open', 'pin-ring', 'open dot on the marker ring', 3), ('sub', 'pin-ring', 'no-info hollow ring', 3),
+    ('ink', 'glass-float/map-bg', 'map legend text'),
 ]
 
 def tokens(block):
@@ -75,14 +81,15 @@ def main():
         for k, v in t.items():
             if f'var(--{k})' in v: bad += 1; print(f'FAIL {theme}: --{k} refers to itself')
     for theme, t in parse().items():
-        for fg, bg, what in PAIRS:
+        for fg, bg, what, *need in PAIRS:
+            need = need[0] if need else MIN
             r = ratio(colour(fg, t), colour(bg, t))
-            if r < low[0]: low = (r, f'{theme}: {what}')
-            if r < MIN:
-                bad += 1; print(f'FAIL {theme:5} {r:5.2f}:1  {what}  (--{fg} on --{bg})')
+            if need == MIN and r < low[0]: low = (r, f'{theme}: {what}')
+            if r < need:
+                bad += 1; print(f'FAIL {theme:5} {r:5.2f}:1 < {need}  {what}  (--{fg} on --{bg})')
             elif '-v' in sys.argv:
                 print(f'ok   {theme:5} {r:5.2f}:1  {what}')
-    print(f'{len(PAIRS) * 2} pairs, lowest {low[0]:.2f}:1 ({low[1]})' + (f', {bad} below {MIN}:1' if bad else ', all >= 4.5:1'))
+    print(f'{len(PAIRS) * 2} pairs, lowest text {low[0]:.2f}:1 ({low[1]})' + (f', {bad} below their minimum' if bad else ', text >= 4.5:1, marker shapes >= 3:1'))
     sys.exit(1 if bad else 0)
 
 if __name__ == '__main__':
