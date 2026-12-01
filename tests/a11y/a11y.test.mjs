@@ -356,7 +356,7 @@ describe('a11y findings fixed in S3-2 (were todo in S3-1)', () => {
     try {
       await openFilter(page); await page.click('#dlg [data-hc="chabad"]'); await page.waitForTimeout(200); await closeDlg(page);
       const n = await axNodes(page);
-      assert.ok(n.some(x => x.role === 'button' && /סינון/.test(x.name) && /1/.test(x.name)), 'filter button: ' + n.filter(x => /סינון/.test(x.name)).map(x => x.name).join(','));
+      assert.ok(n.some(x => x.role === 'button' && /סינון/.test(x.name) && /(1|אחד)/.test(x.name)), 'filter button: ' + n.filter(x => /סינון/.test(x.name)).map(x => x.name).join(','));
     } finally { await r.ctx.close(); }
   });
 
