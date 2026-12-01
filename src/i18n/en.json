@@ -3,14 +3,15 @@
     "lang": "en",
     "dir": "ltr",
     "status": "Skeleton: same keys as he.json, values empty = not translated. Not wired. Before translating: owner decision on English names (אנ״ש, kashrut group labels); data values stay Hebrew (see he.json _meta.not_here).",
-    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count"
+    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address"
   },
   "app": {
     "name": "",
     "title": "",
     "description": "",
     "og_title": "",
-    "og_description": ""
+    "og_description": "",
+    "skip_to_list": ""
   },
   "search": {
     "placeholder": "",
@@ -56,7 +57,11 @@
     "show": "",
     "clear": "",
     "show_n": "",
-    "now": ""
+    "now": "",
+    "filter_active": "",
+    "navigate_label": "",
+    "google_maps_label": "",
+    "close": ""
   },
   "list": {
     "region_label": "",
@@ -93,7 +98,8 @@
     "cta_title": "",
     "cta_text": "",
     "install_title": "",
-    "install_text": ""
+    "install_text": "",
+    "similar_suffix": ""
   },
   "empty": {
     "none": "",
@@ -154,7 +160,11 @@
   },
   "map": {
     "approx_badge_title": "",
-    "approx_badge_label": ""
+    "approx_badge_label": "",
+    "label": "",
+    "legend_open": "",
+    "legend_noinfo": "",
+    "legend_closed": ""
   },
   "filter": {
     "title": "",
@@ -222,7 +232,8 @@
   "footer": {
     "updated": "",
     "sources": "",
-    "privacy": ""
+    "privacy": "",
+    "statement_link": ""
   },
   "hours": {
     "no_info": "",
@@ -272,16 +283,31 @@
     "",
     ""
   ],
-  "a11y": {
-    "_proposed": "Proposed strings for the fixes in docs/a11y/stage3.md (not yet in the app)",
-    "skip_to_list": "",
-    "map_label": "",
-    "filter_active": "",
-    "results_none": "",
-    "external_link": "",
-    "statement_link": "",
-    "map_legend_open": "",
-    "map_legend_noinfo": "",
-    "map_legend_closed": ""
+  "statement": {
+    "title": "",
+    "intro": "",
+    "done_title": "",
+    "done": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "limits_title": "",
+    "limits": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "contact_title": "",
+    "contact": "",
+    "contact_tip": "",
+    "updated": ""
   }
 }
