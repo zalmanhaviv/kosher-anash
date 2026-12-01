@@ -1192,3 +1192,162 @@ describe('S3-0 no-info places', () => {
     await done(r);
   });
 });
+
+// ---------- stage 3 QA (docs/qa/stage3.md). todo = known bug, open with its owner; remove the todo when fixed ----------
+describe('stage 3 QA', () => {
+  const P360 = { width: 360, height: 640 }, Z200 = { width: 195, height: 422 };
+  const BNEI_BRAK = { latitude: 32.0840, longitude: 34.8340 };
+  // where keyboard focus is, and whether a person can see it (not entirely behind the sheet / top bar – WCAG 2.4.11)
+  const seen = page => page.evaluate(() => {
+    const e = document.activeElement, r = e.getBoundingClientRect();
+    const pts = [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]].map(([x, y]) => [r.left + r.width * x, r.top + r.height * y]).filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
+    const visible = pts.some(([x, y]) => { const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h) || h.contains(e)); });
+    return { id: e.id, cls: typeof e.className === 'string' ? e.className : String(e.tagName), txt: (e.textContent || '').trim().slice(0, 30), u: e.dataset ? e.dataset.u || '' : '', visible, inMap: !!e.closest('#map'), chip: !!e.closest('.chips'), sheet: (document.getElementById('sheet') || {}).style?.transform || '' };
+  });
+
+  // 390 only: at 360x640 the row is below the screen after Esc (QA3-5)
+  for (const [label, o] of [['390 light', { viewport: PHONE, mobile: true }], ['390 dark', { viewport: PHONE, mobile: true, dark: true }]])
+    // Tab all the way (search, chips, location button) without the skip link; with it, see QA3-1
+    test('keyboard only on a phone (' + label + '): Tab -> list row (sheet up) -> card -> Esc, focus always visible', async () => {
+      const r = await go('/', { ...o, time: TUE }); const { page } = r;
+      await page.keyboard.press('Tab'); assert.equal((await seen(page)).id, 'skip'); assert.ok((await seen(page)).visible, 'skip link visible');
+      let row = null;
+      for (let i = 0; i < 30 && !row; i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(150); const s = await seen(page); if (!s.chip) assert.ok(s.visible, 'focus visible: ' + JSON.stringify(s)); if (/\bitem\b/.test(s.cls)) row = s; } // chips: QA3-4
+      assert.ok(row, 'a place row is reached with Tab'); assert.equal(row.sheet, 'translateY(0px)', 'sheet pulled up');
+      await page.keyboard.press('Enter'); await page.waitForSelector('.det'); await page.waitForTimeout(300);
+      const c = await seen(page); assert.equal(c.id, 'detT'); assert.ok(c.visible);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      const b = await seen(page); assert.equal(b.u, row.u, 'back on the same row'); assert.ok(b.visible);
+      await done(r);
+    });
+
+  test('statement: contact is only the footer e-mail, no phone number, date shown, legend wording matches the map legend', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: TUE }); const { page } = r;
+    const mail = (await page.getAttribute('#sbody .foot a[href^="mailto:"]', 'href')).slice(7);
+    await page.evaluate(() => document.getElementById('a11yBtn').click()); await page.waitForSelector('#dlg.on'); await page.waitForTimeout(250);
+    const t = await page.textContent('#dlg');
+    assert.deepEqual([...new Set(t.match(/[\w.+-]+@[\w.-]+/g))], [mail]);
+    assert.doesNotMatch(t, /\d{2,3}-?\d{7}|\+972|טלפון:|רכז/, 'no invented contact details');
+    assert.match(t, /ההצהרה עודכנה ב־\d/);
+    assert.match(t, /נקודה מלאה – פתוח, טבעת – אין מידע על שעות, סמן קטן בלי נקודה – סגור/);
+    // the dialog scrolls to its last button at 200% on a phone (1.4.10)
+    await page.setViewportSize(Z200); await page.waitForTimeout(200);
+    await page.focus('#stOk'); const ok = await seen(page); assert.ok(ok.visible, 'close button reachable at 200%');
+    assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), 'no sideways scroll');
+    await done(r);
+  });
+
+  test('map markers: the no-info mark is hollow (ring colour fill), unlike the filled open dot; closed has no mark', { skip: !vendorPresent() && 'needs the GL map' }, async t => {
+    const r = await go('/', { viewport: DESK, time: TUE, geo: BNEI_BRAK }); const { page } = r;
+    if (await mapReady(page) !== 'gl') { await r.ctx.close(); return t.skip('no GL'); }
+    await page.evaluate(() => document.getElementById('meBtn').click());
+    await page.waitForFunction(() => document.querySelector('#map .mk.op') && document.querySelector('#map .mk.nu'), null, { timeout: 8000 });
+    const m = await page.evaluate(() => { const a = s => { const e = document.querySelector('#map ' + s); if (!e) return null; const c = getComputedStyle(e, '::after'); return { content: c.content, fill: c.backgroundColor, border: c.borderTopColor, ringOfMarker: getComputedStyle(e).borderTopColor }; };
+      return { op: a('.mk.op:not(.sel)'), nu: a('.mk.nu:not(.sel)'), closed: a('.mk:not(.op):not(.nu):not(.sel):not(.tw)') }; });
+    assert.notEqual(m.op.fill, m.nu.fill, 'open and no-info marks differ in fill, not only in colour of a filled dot');
+    assert.equal(m.nu.fill, m.nu.ringOfMarker, 'no-info mark is filled with the marker ring colour (hollow look)');
+    if (m.closed) assert.equal(m.closed.content, 'none', 'closed: no status mark');
+    await done(r);
+  });
+
+  test('map legend does not cover the map attribution (phone 390 and 360)', { skip: !vendorPresent() && 'needs the GL map' }, async t => {
+    for (const vp of [PHONE, P360]) {
+      const r = await go('/', { viewport: vp, mobile: true, time: TUE, geo: BNEI_BRAK }); const { page } = r;
+      if (await mapReady(page) !== 'gl') { await r.ctx.close(); return t.skip('no GL'); }
+      await page.evaluate(() => document.getElementById('meBtn').click());
+      await page.waitForFunction(() => !document.getElementById('mlegend').hidden, null, { timeout: 8000 }); await page.waitForTimeout(500);
+      const hid = await page.evaluate(() => [...document.querySelectorAll('.attr a')].filter(a => { const r = a.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && h.closest('#mlegend'); }).map(a => a.textContent));
+      assert.deepEqual(hid, [], vp.width + 'px');
+      await done(r);
+    }
+  });
+
+  // ---- known bugs (todo) ----
+  test('QA3-1 skip link: no "#sTitle" in the address, no extra history entry, an open card is not reopened by Back', { todo: 'QA3-1 map-ux: skip link is a plain fragment link (src/template.html:293); its history entry steals focus on the next step back' }, async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: TUE }); const { page } = r;
+    try {
+      const len0 = await page.evaluate(() => history.length);
+      await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => location.hash), '', 'address stays clean');
+      assert.equal(await page.evaluate(() => history.length), len0, 'no history entry for the skip link');
+      // with a card open, the skip link moves focus to the list; Back afterwards must not bring the card back
+      await page.focus('#sbody .rows > li:nth-of-type(2) .item'); await page.keyboard.press('Enter'); await page.waitForSelector('.det'); await page.waitForTimeout(300);
+      await page.focus('#skip'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+      const cardAfterSkip = await page.evaluate(() => !!document.querySelector('.det'));
+      await page.goBack({ waitUntil: 'commit' }); await page.waitForTimeout(500);
+      if (!cardAfterSkip) assert.equal(await page.evaluate(() => !!document.querySelector('.det')), false, 'Back reopened the card the skip link closed');
+      // after the skip link, closing a card with Esc gives focus back to its row (QA2-2), not the list heading
+      const r3 = await go('/', { viewport: PHONE, mobile: true, time: TUE }); const p3 = r3.page;
+      await p3.keyboard.press('Tab'); await p3.keyboard.press('Enter'); await p3.waitForTimeout(200);
+      let u = '';
+      for (let i = 0; i < 12 && !u; i++) { await p3.keyboard.press('Tab'); await p3.waitForTimeout(150); u = (await seen(p3)).u; }
+      await p3.keyboard.press('Enter'); await p3.waitForSelector('.det'); await p3.waitForTimeout(300);
+      await p3.keyboard.press('Escape'); await p3.waitForTimeout(400);
+      assert.equal((await seen(p3)).u, u, 'Esc after the skip link: focus on the row');
+      await done(r3);
+      // first dialog after the skip link: focus returns to its opener
+      const r2 = await go('/', { viewport: DESK, time: TUE }); const p2 = r2.page;
+      await p2.keyboard.press('Tab'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(300);
+      await p2.focus('#fBtn'); await p2.keyboard.press('Enter'); await p2.waitForSelector('#dlg.on'); await p2.waitForTimeout(300);
+      await p2.keyboard.press('Escape'); await p2.waitForTimeout(500);
+      assert.equal(await p2.evaluate(() => document.activeElement.id), 'fBtn', 'focus back on the filter button');
+      await done(r2);
+    } finally { await r.ctx.close().catch(() => {}); }
+  });
+
+  test('QA3-2 phone, sheet at full height: Tab and Shift+Tab never put focus on a control hidden behind the sheet or the top bar (2.4.11)', { todo: 'QA3-2 map-ux: map attribution/canvas and #meBtn are Tab stops while covered (src/template.html:763, :746)' }, async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: TUE }); const { page } = r;
+    try {
+      // Tab past the end of a card: the next stops are the map attribution and canvas under the full sheet
+      await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+      for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(80); if (/\bitem\b/.test((await seen(page)).cls)) break; }
+      await page.keyboard.press('Enter'); await page.waitForSelector('.det'); await page.waitForTimeout(300);
+      const bad = [];
+      for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(100); const s = await seen(page); if (!s.visible) bad.push(s.txt || s.cls); }
+      // Shift+Tab from the list (sheet full) to the location button
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      for (let i = 0; i < 30; i++) { await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(60); const s = await seen(page); if (s.id === 'meBtn') { if (!s.visible) bad.push('meBtn'); break; } }
+      assert.deepEqual(bad, []);
+    } finally { await r.ctx.close(); }
+  });
+
+  test('QA3-4 chip row: a chip reached with Tab is scrolled into view (not cut or off screen) – phone 390/360 and desktop (2.4.11, 2.4.7)', { todo: 'QA3-4 map-ux/design-system: focus does not scroll the RTL chip row (src/template.html:100); not new in stage 3' }, async () => {
+    const bad = [];
+    for (const vp of [PHONE, P360, DESK]) {
+      const r = await go('/', { viewport: vp, mobile: vp !== DESK, time: TUE }); const { page } = r;
+      for (let i = 0; i < 16; i++) {
+        await page.keyboard.press('Tab'); await page.waitForTimeout(400);
+        const c = await page.evaluate(() => { const e = document.activeElement, box = e.closest('.chips'); if (!box) return null; const r = e.getBoundingClientRect(), b = box.getBoundingClientRect(); return r.left < Math.max(0, b.left) - 1 || r.right > Math.min(innerWidth, b.right) + 1 ? e.textContent.trim() + ' ' + Math.round(r.left) + '..' + Math.round(r.right) : null; });
+        if (c) bad.push(vp.width + ': ' + c);
+      }
+      await r.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+
+  test('QA3-5 phone: after Esc closes a card, the row that gets focus back is on screen (360x640, and a lower row at 390) (2.4.11)', { todo: 'QA3-5 map-ux: focusBack scrolls inside #sbody, whose box runs below the screen when the sheet is at half (src/template.html:684-688)' }, async () => {
+    const bad = [];
+    for (const [vp, nth] of [[P360, 1], [PHONE, 4]]) {
+      const r = await go('/', { viewport: vp, mobile: true, time: TUE }); const { page } = r;
+      let k = 0;
+      for (let i = 0; i < 40 && k < nth; i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(120); if (/\bitem\b/.test((await seen(page)).cls)) k++; }
+      const u = (await seen(page)).u;
+      await page.keyboard.press('Enter'); await page.waitForSelector('.det'); await page.waitForTimeout(300);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+      const s = await seen(page); if (s.u !== u || !s.visible) bad.push(vp.width + 'px row ' + nth + ': ' + JSON.stringify(s));
+      await r.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+
+  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { todo: 'QA3-3 design-system: .mlegend over .attr at 195px (src/template.html:258)', skip: !vendorPresent() && 'needs the GL map' }, async t => {
+    const r = await go('/', { viewport: Z200, mobile: true, time: TUE, geo: BNEI_BRAK }); const { page } = r;
+    try {
+      if (await mapReady(page) !== 'gl') return t.skip('no GL');
+      await page.evaluate(() => document.getElementById('meBtn').click());
+      await page.waitForFunction(() => !document.getElementById('mlegend').hidden, null, { timeout: 8000 }); await page.waitForTimeout(500);
+      const hid = await page.evaluate(() => [...document.querySelectorAll('.attr a')].filter(a => { const r = a.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(h === a || a.contains(h)); }).map(a => a.textContent));
+      assert.deepEqual(hid, []);
+    } finally { await r.ctx.close(); }
+  });
+});
