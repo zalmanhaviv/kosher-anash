@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://github.com/zalmanhaviv/kosher-anash/data/schema.json",
  "title": "כשר לאנ״ש – data files",
- "description": "One file, three entry points: #/$defs/placesFile (data/places.json), #/$defs/citiesFile (data/cities.json), #/$defs/metaFile (data/meta.json). Checked by scripts/validate.py with a small built-in validator (stdlib only) that supports exactly the keywords used here: $ref, anyOf, type, enum, const, pattern, minLength, minimum, maximum, required, properties, additionalProperties, propertyNames, items, prefixItems, minItems, maxItems, uniqueItems, plus the annotations title/description/$comment/x-codes. Any other keyword makes validate.py fail, so this file never claims a check that is not run.",
+ "description": "One file, four entry points: #/$defs/placesFile (data/places.json), #/$defs/citiesFile (data/cities.json), #/$defs/metaFile (data/meta.json), #/$defs/googleRejectsFile (data/google-rejects.json). Checked by scripts/validate.py with a small built-in validator (stdlib only) that supports exactly the keywords used here: $ref, anyOf, type, enum, const, pattern, minLength, minimum, maximum, required, properties, additionalProperties, propertyNames, items, prefixItems, minItems, maxItems, uniqueItems, plus the annotations title/description/$comment/x-codes. Any other keyword makes validate.py fail, so this file never claims a check that is not run.",
  "$defs": {
   "text": {
    "type": "string",
@@ -131,6 +131,26 @@
      { "type": "number", "minimum": 29.3, "maximum": 33.5 },
      { "type": "number", "minimum": 34.2, "maximum": 35.95 }
     ]
+   }
+  },
+  "googleRejectsFile": {
+   "type": "array",
+   "description": "Google Maps matches the owner rejected for a place (the listing is another business). validate.py fails if the place's g (not src:'osm') again has this location or phone, so a manual or scripted Google enrichment can never re-attach it. Never remove an entry without the owner.",
+   "items": {
+    "type": "object",
+    "required": ["u", "n", "c", "loc", "phone", "chk", "decided", "by", "why"],
+    "additionalProperties": false,
+    "properties": {
+     "u": { "type": "string", "pattern": "^[0-9a-f]{7,8}$", "description": "Place id (must exist in places.json)." },
+     "n": { "$ref": "#/$defs/text", "minLength": 1, "description": "Place name, for reading only." },
+     "c": { "$ref": "#/$defs/text", "minLength": 1, "description": "Town, for reading only." },
+     "loc": { "$ref": "#/$defs/g/properties/loc", "description": "Location of the rejected Google listing." },
+     "phone": { "$ref": "#/$defs/phone", "description": "Phone of the rejected Google listing." },
+     "chk": { "$ref": "#/$defs/g/properties/chk", "description": "Month the rejected match had been collected." },
+     "decided": { "type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+     "by": { "$ref": "#/$defs/text", "minLength": 1, "description": "Who decided, e.g. 'הבעלים 5.12'." },
+     "why": { "$ref": "#/$defs/text", "minLength": 1 }
+    }
    }
   },
   "metaFile": {

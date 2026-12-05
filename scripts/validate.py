@@ -8,6 +8,8 @@ Run: python3 scripts/validate.py
    fails on any other keyword, so the schema can never claim a check that is not run.
 2. Cross-record checks that a schema cannot express: unique ids, town in cities.json,
    duplicates, 'javascript:' in text.
+   Rejected Google matches (data/google-rejects.json): a place may never again carry the
+   location or phone of a Google listing the owner rejected for it (rejected_match()).
 3. Quality flags (g.q, see data/README.md): computed here with the same rules that
    scripts/data/flags.py writes. Flagged places are listed as warnings, and a warning is
    raised when the data changed and a computed flag is missing from g.q (or no longer applies)."""
@@ -198,8 +200,30 @@ def quality(places):
             q[i].add('shared-google')
     return {i: [c for c in FLAG_ORDER if c in s] for i, s in q.items()}
 
+# ---------------------------------------------------------------- rejected Google matches
+def load_rejects():
+    f = ROOT / 'data/google-rejects.json'
+    return json.load(open(f, encoding='utf-8')) if f.exists() else []
+
+def rejected_match(p, rejects):
+    """The reject entry whose Google listing (same location to 5 decimals, or same phone) is again
+    attached to place p, else None. OSM locations (g.src) are not Google and never match.
+    Any script that adds Google data must call this and skip a match it returns."""
+    g = p.get('g') or {}
+    if g.get('src'):
+        return None
+    for r in rejects:
+        if r.get('u') != p.get('u'):
+            continue
+        loc = g.get('loc')
+        if loc and (round(loc['lat'], 5), round(loc['lng'], 5)) == (round(r['loc']['lat'], 5), round(r['loc']['lng'], 5)):
+            return r
+        if g.get('phone') and norm_phone(g['phone']) == norm_phone(r.get('phone')):
+            return r
+    return None
+
 # ---------------------------------------------------------------- checks
-def check(places, cities, meta=None):
+def check(places, cities, meta=None, rejects=None):
     errors, warnings = [], []
     schema = load_schema()
     for e in validate_file(places, 'placesFile', schema):
@@ -211,6 +235,8 @@ def check(places, cities, meta=None):
     errors += [f'cities.json {e}' for e in validate_file(cities, 'citiesFile', schema)]
     if meta is not None:
         errors += [f'meta.json {e}' for e in validate_file(meta, 'metaFile', schema)]
+    rejects = rejects or []
+    errors += [f'google-rejects.json {e}' for e in validate_file(rejects, 'googleRejectsFile', schema)]
     if not isinstance(places, list) or not all(isinstance(p, dict) for p in places):
         return errors, warnings
     seen = set(); uids = set()
@@ -232,6 +258,16 @@ def check(places, cities, meta=None):
         g = p.get('g') or {}
         if g.get('src') == 'osm' and g.get('prec') not in ('house', 'street'):
             errors.append(f"{tag}: an OSM location must have prec 'house' or 'street'")
+    # rejected Google matches
+    if isinstance(rejects, list) and all(isinstance(r, dict) for r in rejects):
+        known = {p.get('u') for p in places}
+        for r in rejects:
+            if r.get('u') not in known:
+                errors.append(f"google-rejects.json: id {r.get('u')!r} is not in places.json")
+        for i, p in enumerate(places):
+            r = rejected_match(p, rejects)
+            if r:
+                errors.append(f"#{i} {p.get('n', '?')} [{p.get('u')}]: g has the Google match rejected by {r['by']} ({r['why']}) – remove it")
     # quality flags
     computed = quality(places)
     for i, p in enumerate(places):
@@ -251,7 +287,7 @@ def main():
     cities = json.load(open(ROOT / 'data/cities.json', encoding='utf-8'))
     meta = json.load(open(ROOT / 'data/meta.json', encoding='utf-8'))
     try:
-        errors, warnings = check(places, cities, meta)
+        errors, warnings = check(places, cities, meta, load_rejects())
     except SchemaError as e:
         print('ERROR: data/schema.json:', e)
         sys.exit(1)

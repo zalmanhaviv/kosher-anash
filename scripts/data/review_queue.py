@@ -7,7 +7,7 @@ import json, sys, pathlib, collections, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/data'))
-from validate import quality, shared_groups, days_24h  # noqa: E402
+from validate import quality, shared_groups, days_24h, load_rejects  # noqa: E402
 import geocode  # noqa: E402
 
 DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
@@ -30,6 +30,9 @@ def main():
     places = json.loads((ROOT / 'data/places.json').read_text(encoding='utf-8'))
     cities = json.loads((ROOT / 'data/cities.json').read_text(encoding='utf-8'))
     q = quality(places)
+    geo = geocode.run(places, cities, json.loads(geocode.CACHE.read_text(encoding='utf-8')) if geocode.CACHE.exists() else {})
+    geo_by_u = {r[1]['u']: r for r in geo}
+    rejects = load_rejects()
     out = []
     w = out.append
     w('# תור בדיקה ידנית – נתונים')
@@ -39,6 +42,30 @@ def main():
     w('')
     counts = collections.Counter(c for cs in q.values() for c in cs)
     rows_total = 0
+
+    # 0. rejected Google matches – what is left to do for them
+    if rejects:
+        byu = {p['u']: p for p in places}
+        w(f'## 0. התאמת גוגל שנדחתה (`data/google-rejects.json`) – {len(rejects)}')
+        w('')
+        w('הבעלים קבע שרשומת הגוגל היא עסק אחר. השעות, הטלפון והמיקום שלה הוסרו (פירוט ב-`docs/data/review-log.md`). כל עוד אין מיקום – המקום מוצג במרכז הישוב.')
+        w('')
+        w('| מקום | ישוב | סימון | מה נשאר | קישור |')
+        w('|---|---|---|---|---|')
+        for r in rejects:
+            p = byu.get(r['u'])
+            if not p:
+                continue
+            if (p.get('g') or {}).get('loc'):
+                left = 'יש מיקום חדש (' + ('OSM' if p['g'].get('src') else 'גוגל') + '). לאתר שעות וטלפון שפורסמו לעסק הנכון'
+            elif (p.get('s') or '').strip():
+                gr = geo_by_u.get(p['u'])
+                left = 'אין מיקום מדויק – במרכז הישוב. גיאוקוד לפי הכתובת: ' + {'pending': 'טרם נשאל (workflow geocode)', 'accepted': 'נמצא – ממתין לאישור', 'doubtful': 'לא תואם', 'none': 'לא נמצא'}.get(gr[2] if gr else '', '?')
+            else:
+                left = 'אין רחוב במאגר – אין גיאוקוד; נשאר במרכז הישוב. אפשר לאתר ידנית את העסק הנכון'
+            w(f"| {cell(p['n'])} ({cell(p['s'] or 'אין רחוב')}) `{p['u']}` | {cell(p['c'])} | google-rejected | {cell(left)} | {link(p)} |")
+            rows_total += 1
+        w('')
 
     # 1. Shabbat hours
     sh = [i for i, cs in q.items() if 'hours-shabbat' in cs]
@@ -94,7 +121,9 @@ def main():
     w('|---|---|---|---|---|')
     for i in sorted(ap, key=lambda i: (places[i]['c'], places[i]['n'])):
         p = places[i]
-        w(f"| {cell(p['n'])} ({cell(p['s'] or 'אין רחוב')}) `{p['u']}` | {cell(p['c'])} | approx-loc | מיקום משוער ברחוב – לאתר את העסק עצמו | {link(p)} |")
+        r = geo_by_u.get(p['u'])
+        st = {'pending': 'Nominatim טרם נשאל (workflow geocode)', 'accepted': 'Nominatim מצא את הבניין – ממתין לאישור', 'doubtful': 'Nominatim: לא טוב יותר', 'none': 'Nominatim לא מצא'}.get(r[2] if r else '', 'אין רחוב לגיאוקוד')
+        w(f"| {cell(p['n'])} ({cell(p['s'] or 'אין רחוב')}) `{p['u']}` | {cell(p['c'])} | approx-loc | מיקום משוער ברחוב – לאתר את העסק עצמו. גיאוקוד: {st} | {link(p)} |")
         rows_total += 1
     w('')
 
@@ -129,9 +158,9 @@ def main():
         rows_total += 1
     w('')
 
-    # 6. geocoding
-    rows = geocode.run(places, cities, json.loads(geocode.CACHE.read_text(encoding='utf-8')) if geocode.CACHE.exists() else {})
-    open_rows = [r for r in rows if r[2] != 'accepted']
+    # 6. geocoding (places with no location at all; street-level ones are in section 4)
+    rej_u = {r['u'] for r in rejects}     # listed in section 0
+    open_rows = [r for r in geo if r[2] != 'accepted' and geocode.kind(r[1]) == 'missing' and r[1]['u'] not in rej_u]
     w(f'## 6. כתובת בלי מיקום מדויק (גיאוקוד) – {len(open_rows)}')
     w('')
     w('מקומות עם רחוב במאגר ובלי מיקום. כרגע מוצגים במרכז הישוב. `scripts/data/geocode.py` מנסה Nominatim (OSM) ומקבל תוצאה רק כשהרחוב והישוב תואמים; כל השאר כאן.')
