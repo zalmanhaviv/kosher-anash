@@ -2,12 +2,13 @@
 """Builds data/review-queue.md – the owner's manual-check list – from the data itself:
 quality flags (g.q rules in scripts/validate.py), duplicate records, food types not stated in the
 source, and the geocoding status (scripts/data/geocode.py, offline – reads the cache only).
+Flags the owner already reviewed (data/reviewed.json, decision 'keep') are left out; they keep g.q.
 Run: python3 scripts/data/review_queue.py      (rewrite after every data change)"""
 import json, sys, pathlib, collections, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/data'))
-from validate import quality, shared_groups, days_24h, load_rejects  # noqa: E402
+from validate import quality, shared_groups, days_24h, load_rejects, load_reviewed, reviewed_set  # noqa: E402
 import geocode  # noqa: E402
 
 DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
@@ -29,7 +30,11 @@ def fri_sat(p):
 def main():
     places = json.loads((ROOT / 'data/places.json').read_text(encoding='utf-8'))
     cities = json.loads((ROOT / 'data/cities.json').read_text(encoding='utf-8'))
-    q = quality(places)
+    q_all = quality(places)
+    reviewed = load_reviewed()
+    done = reviewed_set(reviewed)
+    # flags the owner reviewed ('keep') leave the queue; g.q and the in-app note stay
+    q = {i: [c for c in cs if (places[i]['u'], c) not in done] for i, cs in q_all.items()}
     geo = geocode.run(places, cities, json.loads(geocode.CACHE.read_text(encoding='utf-8')) if geocode.CACHE.exists() else {})
     geo_by_u = {r[1]['u']: r for r in geo}
     rejects = load_rejects()
@@ -41,6 +46,9 @@ def main():
     w('קישור "חיפוש" פותח חיפוש רגיל בגוגל מפות בשם, ברחוב ובישוב (בלי API).')
     w('')
     counts = collections.Counter(c for cs in q.values() for c in cs)
+    if reviewed:
+        w(f'נבדקו בידי הבעלים ונשארים כמו שהם (`data/reviewed.json`, לא מופיעים כאן): {len(reviewed)} סימונים ב-{len({r["u"] for r in reviewed})} מקומות. הסימון ב-`g.q` וההערה באפליקציה נשארים.')
+        w('')
     rows_total = 0
 
     # 0. rejected Google matches – what is left to do for them
@@ -56,7 +64,9 @@ def main():
             p = byu.get(r['u'])
             if not p:
                 continue
-            if (p.get('g') or {}).get('loc'):
+            if r.get('scope') == 'loc':
+                left = 'הוסר רק המיקום (הטלפון והשעות נשארו). במרכז הישוב עד גיאוקוד לפי הכתובת'
+            elif (p.get('g') or {}).get('loc'):
                 left = 'יש מיקום חדש (' + ('OSM' if p['g'].get('src') else 'גוגל') + '). לאתר שעות וטלפון שפורסמו לעסק הנכון'
             elif (p.get('s') or '').strip():
                 gr = geo_by_u.get(p['u'])
@@ -103,10 +113,14 @@ def main():
     w('| מקום | ישוב | סימון | מה לבדוק | קישור |')
     w('|---|---|---|---|---|')
     for kind, key, idx in groups:
+        if all((places[j]['u'], 'shared-google') in done for j in idx):
+            continue
         what = 'אותו מיקום בגוגל' if kind == 'loc' else f'אותו טלפון ({places[idx[0]]["g"]["phone"]})'
         names = '; '.join(f"{places[j]['n']} – {places[j]['s'] or 'אין רחוב'}, {places[j]['c']}" for j in idx)
         for j in idx:
             p = places[j]
+            if (p['u'], 'shared-google') in done:
+                continue
             w(f"| {cell(p['n'])} ({cell(p['s'] or 'אין רחוב')}) `{p['u']}` | {cell(p['c'])} | shared-google | {what} כמו: {cell(names)}. לוודא שהמיקום, הטלפון והשעות שייכים לסניף הזה | {link(p)} |")
             rows_total += 1
     w('')

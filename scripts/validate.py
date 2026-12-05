@@ -10,6 +10,8 @@ Run: python3 scripts/validate.py
    duplicates, 'javascript:' in text.
    Rejected Google matches (data/google-rejects.json): a place may never again carry the
    location or phone of a Google listing the owner rejected for it (rejected_match()).
+   Owner-reviewed flags (data/reviewed.json): ids must exist, each (u, flag) once; a warning
+   when the flag no longer applies. They leave the review queue but keep g.q and the app note.
 3. Quality flags (g.q, see data/README.md): computed here with the same rules that
    scripts/data/flags.py writes. Flagged places are listed as warnings, and a warning is
    raised when the data changed and a computed flag is missing from g.q (or no longer applies)."""
@@ -205,6 +207,14 @@ def load_rejects():
     f = ROOT / 'data/google-rejects.json'
     return json.load(open(f, encoding='utf-8')) if f.exists() else []
 
+def load_reviewed():
+    f = ROOT / 'data/reviewed.json'
+    return json.load(open(f, encoding='utf-8')) if f.exists() else []
+
+def reviewed_set(reviewed):
+    """{(u, flag)} the owner reviewed (decision 'keep')."""
+    return {(r['u'], r['flag']) for r in reviewed or [] if isinstance(r, dict) and r.get('decision') == 'keep'}
+
 def rejected_match(p, rejects):
     """The reject entry whose Google listing (same location to 5 decimals, or same phone) is again
     attached to place p, else None. OSM locations (g.src) are not Google and never match.
@@ -223,7 +233,7 @@ def rejected_match(p, rejects):
     return None
 
 # ---------------------------------------------------------------- checks
-def check(places, cities, meta=None, rejects=None):
+def check(places, cities, meta=None, rejects=None, reviewed=None):
     errors, warnings = [], []
     schema = load_schema()
     for e in validate_file(places, 'placesFile', schema):
@@ -237,6 +247,8 @@ def check(places, cities, meta=None, rejects=None):
         errors += [f'meta.json {e}' for e in validate_file(meta, 'metaFile', schema)]
     rejects = rejects or []
     errors += [f'google-rejects.json {e}' for e in validate_file(rejects, 'googleRejectsFile', schema)]
+    reviewed = reviewed or []
+    errors += [f'reviewed.json {e}' for e in validate_file(reviewed, 'reviewedFile', schema)]
     if not isinstance(places, list) or not all(isinstance(p, dict) for p in places):
         return errors, warnings
     seen = set(); uids = set()
@@ -264,12 +276,27 @@ def check(places, cities, meta=None, rejects=None):
         for r in rejects:
             if r.get('u') not in known:
                 errors.append(f"google-rejects.json: id {r.get('u')!r} is not in places.json")
+            if r.get('scope') == 'loc' and 'phone' in r:
+                errors.append(f"google-rejects.json: {r.get('u')!r} has scope 'loc' but also a phone – with scope loc the phone was kept")
         for i, p in enumerate(places):
             r = rejected_match(p, rejects)
             if r:
                 errors.append(f"#{i} {p.get('n', '?')} [{p.get('u')}]: g has the Google match rejected by {r['by']} ({r['why']}) – remove it")
     # quality flags
     computed = quality(places)
+    if isinstance(reviewed, list) and all(isinstance(r, dict) for r in reviewed):
+        idx = {p.get('u'): i for i, p in enumerate(places)}
+        seen_rv = set()
+        for r in reviewed:
+            key = (r.get('u'), r.get('flag'))
+            if r.get('u') not in idx:
+                errors.append(f"reviewed.json: id {r.get('u')!r} is not in places.json")
+                continue
+            if key in seen_rv:
+                errors.append(f"reviewed.json: {key} appears twice")
+            seen_rv.add(key)
+            if r.get('flag') not in computed.get(idx[r['u']], []):
+                warnings.append(f"reviewed.json: {r.get('n')} [{r['u']}] flag {r.get('flag')!r} no longer applies – the entry can be removed")
     for i, p in enumerate(places):
         stored = set((p.get('g') or {}).get('q') or [])
         want = set(computed.get(i, []))
@@ -287,14 +314,14 @@ def main():
     cities = json.load(open(ROOT / 'data/cities.json', encoding='utf-8'))
     meta = json.load(open(ROOT / 'data/meta.json', encoding='utf-8'))
     try:
-        errors, warnings = check(places, cities, meta, load_rejects())
+        errors, warnings = check(places, cities, meta, load_rejects(), load_reviewed())
     except SchemaError as e:
         print('ERROR: data/schema.json:', e)
         sys.exit(1)
     for w in warnings: print('warning:', w)
     for e in errors: print('ERROR:', e)
     counts = collections.Counter(c for cs in quality(places).values() for c in cs)
-    print('quality flags: ' + ', '.join(f'{c} {counts[c]}' for c in FLAG_ORDER))
+    print('quality flags: ' + ', '.join(f'{c} {counts[c]}' for c in FLAG_ORDER) + f'; owner-reviewed (data/reviewed.json): {len(load_reviewed())}')
     print(f"{len(places)} places, {len(errors)} errors, {len(warnings)} warnings")
     sys.exit(1 if errors else 0)
 

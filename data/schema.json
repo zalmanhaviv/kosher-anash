@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://github.com/zalmanhaviv/kosher-anash/data/schema.json",
  "title": "כשר לאנ״ש – data files",
- "description": "One file, four entry points: #/$defs/placesFile (data/places.json), #/$defs/citiesFile (data/cities.json), #/$defs/metaFile (data/meta.json), #/$defs/googleRejectsFile (data/google-rejects.json). Checked by scripts/validate.py with a small built-in validator (stdlib only) that supports exactly the keywords used here: $ref, anyOf, type, enum, const, pattern, minLength, minimum, maximum, required, properties, additionalProperties, propertyNames, items, prefixItems, minItems, maxItems, uniqueItems, plus the annotations title/description/$comment/x-codes. Any other keyword makes validate.py fail, so this file never claims a check that is not run.",
+ "description": "One file, four entry points: #/$defs/placesFile (data/places.json), #/$defs/citiesFile (data/cities.json), #/$defs/metaFile (data/meta.json), #/$defs/googleRejectsFile (data/google-rejects.json), #/$defs/reviewedFile (data/reviewed.json). Checked by scripts/validate.py with a small built-in validator (stdlib only) that supports exactly the keywords used here: $ref, anyOf, type, enum, const, pattern, minLength, minimum, maximum, required, properties, additionalProperties, propertyNames, items, prefixItems, minItems, maxItems, uniqueItems, plus the annotations title/description/$comment/x-codes. Any other keyword makes validate.py fail, so this file never claims a check that is not run.",
  "$defs": {
   "text": {
    "type": "string",
@@ -21,7 +21,7 @@
   },
   "place": {
    "type": "object",
-   "description": "One place from 'מאגר מסעדות לאנ״ש חב״ד' (ניסן ה׳תשפ״ה). Fields n…fri come from the booklet; g holds data collected later (Google Maps by hand, or OSM).",
+   "description": "One place from 'מאגר מסעדות לאנ״ש חב״ד' (ניסן ה׳תשפ״ה). Fields n…fri come from the booklet; g holds data collected later (Google Maps by hand, or OSM). A place with src is not from the booklet: it was added from another list with the owner's approval, and its fields n…fri come from the business's own published information (src.url).",
    "required": ["u", "n", "s", "c", "r", "k", "t", "tt", "h", "hc", "p", "f", "fri"],
    "additionalProperties": false,
    "properties": {
@@ -41,18 +41,32 @@
      "description": "Food type. Empty = not stated in the source; never guessed."
     },
     "tt": { "$ref": "#/$defs/text", "description": "Raw food-type text from the booklet (search only)." },
-    "h": { "$ref": "#/$defs/text", "minLength": 1, "description": "Kashrut body exactly as in the booklet, including notes in brackets. Never edited." },
+    "h": { "$ref": "#/$defs/text", "minLength": 1, "description": "Kashrut body exactly as in the booklet, including notes in brackets (with src: verbatim from the source the owner chose). Never edited." },
     "hc": { "enum": ["chabad", "eda", "landa", "products"], "description": "Kashrut group for the filter and colour only." },
     "p": {
      "anyOf": [{ "const": "" }, { "$ref": "#/$defs/phone" }],
-     "description": "Phone from the booklet ('' if none)."
+     "description": "Phone from the booklet ('' if none); with src, the phone the business publishes on src.url."
     },
     "f": {
      "enum": ["פיצה", "מאפייה וקונדיטוריה", "מסעדה", "פלאפל ושווארמה", "מעדנייה ואוכל מוכן", "קייטרינג בשרי", "אולם אירועים", "המבורגר וגריל", "אוכל לשבת", "גלידה", "מלון", "סושי", "קייטרינג חלבי", "אחר", "בייגל", "קפה", "בית הארחה לשבת"],
      "description": "Food category (chips and search)."
     },
     "fri": { "type": "boolean", "description": "Booklet says 'open Thursday night' (ליל שישי). No hours are known from it." },
-    "g": { "$ref": "#/$defs/g" }
+    "g": { "$ref": "#/$defs/g" },
+    "src": { "$ref": "#/$defs/src" }
+   }
+  },
+  "src": {
+   "type": "object",
+   "description": "Only on a place that is NOT from the Anash booklet, added with the owner's approval (S4-4, 5.12). The app may show note as a subtle label (never more prominent than the name) and offer the filter 'רק רשימת אנ״ש'. Safe for every released app version: the live-data gate ignores unknown top-level fields.",
+   "required": ["list", "note", "url", "chk"],
+   "additionalProperties": false,
+   "properties": {
+    "list": { "enum": ["jdn"], "description": "Where the candidate came from. jdn = the JDN 'בהשגחה' list, checked in docs/data/jdn-candidates.md." },
+    "note": { "const": "לא מהרשימה של אנ״ש", "description": "Label text approved by the owner (5.12)." },
+    "url": { "type": "string", "pattern": "^https://[^\\s<>\"'`]+$", "description": "The business's own site the fields were checked against." },
+    "chk": { "type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Day the fields were checked on url, YYYY-MM-DD." },
+    "hours": { "$ref": "#/$defs/text", "minLength": 1, "description": "Opening hours exactly as published on url, as text. Kept for reference: the app does not show it yet, and it is not g.periods (g needs a location and is shown as Google data)." }
    }
   },
   "g": {
@@ -138,18 +152,37 @@
    "description": "Google Maps matches the owner rejected for a place (the listing is another business). validate.py fails if the place's g (not src:'osm') again has this location or phone, so a manual or scripted Google enrichment can never re-attach it. Never remove an entry without the owner.",
    "items": {
     "type": "object",
-    "required": ["u", "n", "c", "loc", "phone", "chk", "decided", "by", "why"],
+    "required": ["u", "n", "c", "loc", "chk", "decided", "by", "why"],
     "additionalProperties": false,
     "properties": {
      "u": { "type": "string", "pattern": "^[0-9a-f]{7,8}$", "description": "Place id (must exist in places.json)." },
      "n": { "$ref": "#/$defs/text", "minLength": 1, "description": "Place name, for reading only." },
      "c": { "$ref": "#/$defs/text", "minLength": 1, "description": "Town, for reading only." },
+     "scope": { "enum": ["all", "loc"], "description": "What was rejected. all (default when missing) = everything that came from the match; loc = only the location (the owner kept the phone and hours). With loc, phone is not given." },
      "loc": { "$ref": "#/$defs/g/properties/loc", "description": "Location of the rejected Google listing." },
-     "phone": { "$ref": "#/$defs/phone", "description": "Phone of the rejected Google listing." },
+     "phone": { "$ref": "#/$defs/phone", "description": "Phone of the rejected Google listing (missing if the listing had none, or with scope loc)." },
      "chk": { "$ref": "#/$defs/g/properties/chk", "description": "Month the rejected match had been collected." },
      "decided": { "type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
      "by": { "$ref": "#/$defs/text", "minLength": 1, "description": "Who decided, e.g. 'הבעלים 5.12'." },
      "why": { "$ref": "#/$defs/text", "minLength": 1 }
+    }
+   }
+  },
+  "reviewedFile": {
+   "type": "array",
+   "description": "Quality flags the owner reviewed (data/reviewed.json). A listed (u, flag) leaves data/review-queue.md, but g.q keeps the flag and the app keeps its note ('נראה שהמידע אינו מדוייק'). validate.py: u must exist and (u, flag) appear once; a warning when the flag no longer applies to the place.",
+   "items": {
+    "type": "object",
+    "required": ["u", "n", "flag", "decision", "date", "source"],
+    "additionalProperties": false,
+    "properties": {
+     "u": { "type": "string", "pattern": "^[0-9a-f]{7,8}$", "description": "Place id (must exist in places.json)." },
+     "n": { "$ref": "#/$defs/text", "minLength": 1, "description": "Place name, for reading only." },
+     "flag": { "enum": ["hours-shabbat", "hours-24h", "shared-google", "approx-loc"] },
+     "decision": { "const": "keep", "description": "keep = the data stays as is, with its g.q flag and the in-app note." },
+     "date": { "type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+     "source": { "$ref": "#/$defs/text", "minLength": 1, "description": "Who decided, e.g. 'הבעלים 5.12'." },
+     "why": { "$ref": "#/$defs/text", "minLength": 1, "description": "Optional: what was checked / why." }
     }
    }
   },
