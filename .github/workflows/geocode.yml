@@ -1,0 +1,53 @@
+name: geocode
+# Manual only. Asks OpenStreetMap Nominatim for the addresses of places without an exact location
+# (scripts/data/geocode.py: no location, or Google street-level only), one request at a time with
+# 1.1 s between requests and an identifying User-Agent, countrycodes=il. Answers already in
+# data/geocode-cache.json are never asked again.
+# Output: data/geocode-cache.json + data/geocode-results.json pushed to the branch geocode/results
+# (and a PR to the branch it ran on, if Actions may open PRs). It NEVER changes data/places.json:
+# the owner reviews the results first; applying them is a separate data task.
+# Optional repository variable GEOCODE_UA = User-Agent with a contact (Nominatim usage policy).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: geocode
+  cancel-in-progress: false
+jobs:
+  geocode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Reuse answers from an earlier run (never ask the same address twice)
+        run: |
+          if [ ! -f data/geocode-cache.json ] && git fetch --depth=1 origin geocode/results 2>/dev/null; then
+            git show FETCH_HEAD:data/geocode-cache.json > data/geocode-cache.json 2>/dev/null || rm -f data/geocode-cache.json
+          fi
+      - name: Ask Nominatim (≈1 request per second; stops at the first HTTP error)
+        env:
+          GEOCODE_UA: ${{ vars.GEOCODE_UA }}
+        run: python3 scripts/data/geocode.py --fetch --out data/geocode-results.json
+      - name: places.json must be unchanged
+        run: git diff --exit-code -- data/places.json data/meta.json
+      - name: Push results to geocode/results for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c geocode/results
+          git add data/geocode-cache.json data/geocode-results.json
+          git commit -m "geocode: Nominatim results for review (run ${{ github.run_id }})" || { echo "nothing new"; exit 0; }
+          git push --force origin geocode/results
+          if [ -z "$(gh pr list --head geocode/results --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head geocode/results --base "$BASE" \
+              --title "geocode: Nominatim results for review" \
+              --body "Results of the manual geocode workflow (run ${{ github.run_id }}). Review data/geocode-results.json. data/places.json is NOT changed; do not merge before the owner approves the results." \
+              || echo "Could not open a PR (Actions may not be allowed to create PRs). The results are on the branch geocode/results."
+          fi
