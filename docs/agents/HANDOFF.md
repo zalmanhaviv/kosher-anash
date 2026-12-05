@@ -152,3 +152,11 @@ visual: עודכן בסיס אחד – `phone-light-near-legend` (מכוון: ה
 קבצים: `src/logic.js`, `src/template.html`, `data/schema.json`, `data/pending-places.json`, `tests/logic.test.mjs`, `tests/e2e/app.e2e.mjs`, `tests/e2e/harness.mjs`, `docs/data/chabad_shabbat_end.json` (נוסף לריפו), DECISIONS, terms, CHANGELOG, HANDOFF, REQUESTS.
 בדיקות (מקומי): validate 0 שגיאות, flags --check 0, contrast 74 זוגות, logic 43/43 בשלושה אזורי זמן, build --dev, build.test 11/11, i18n 3/3, e2e 125/125, sw 10/10, a11y 38/38.
 פתוח: (1) "צאת השבת" של בית העסק – פיצה פלייס בהשגחת העדה; אם הם מחשבים צאת שבת מאוחרת מחב״ד, "פתוח" יוצג עד כמה דקות לפני הפתיחה בפועל. (2) מחרוזות חדשות לא ב-he.json (בקשה ל-a11y-i18n). (3) העברת פיצה פלייס ל-places.json – data; `src.periods` בטוח גם לגרסאות מותקנות.
+
+## S4-7 data (5.12) – branch `agent/data/S4-7` (נדחף, בלי PR, בלי deploy)
+בוצע: (1) `schema.json` + `validate.py`: `g` בלי `loc` מותר (אז `prec` רשות, `src` אסור; עם `loc` – `prec` חובה), כמו `okG`. (2) פיצהלנד שלי `267e6f9`: הוסרו `g.loc`/`prec` בלבד, נוסף ל-`google-rejects.json` עם `scope:"loc"`; `shared-google` 39→37; השורה של סטיק אן גו ב-`reviewed.json` נמחקה. (3) פיצה פלייס `4c8a7c6` הועברה ל-`places.json` (534 מקומות); `pending-places.json` = `[]` (בדיקות qa קוראות אותו). (4) `meta.rev` 6→7, flags וקובץ התור נבנו מחדש.
+שער: החי (build --dev על התבנית של main): okSet true, 0 נדחים. לפני S4-5 (a6d95ad): okSet false – רק `267e6f9` נדחה, ולכן מכשירים בגרסה הישנה נשארים עם העותק המובנה עד עדכון (מקובל – הגרסה החדשה חיה).
+קבצים: `data/schema.json`, `scripts/validate.py`, `data/places.json`, `data/google-rejects.json`, `data/reviewed.json`, `data/pending-places.json`, `data/meta.json`, `data/review-queue.md`, `data/README.md`, `docs/data/review-log.md`, CHANGELOG, HANDOFF, REQUESTS.
+בדיקות: validate 0 שגיאות (76 אזהרות), flags --check 0, contrast עובר, build --dev עובר, build.test+i18n 14/14, logic 42/43 (נכשלת רק הבדיקה שקוראת את פיצה פלייס מ-`pending-places.json`; עם `places.json` – עוברת בשלושה אזורי זמן), e2e 119/125 – 6 הכישלונות כולם בבדיקות שמניחות שפיצה פלייס ב-`pending-places.json` ולא ב-DATA (בקשה ל-qa).
+סיכונים: CI של ה-branch אדום (logic + e2e) עד תיקון הבדיקות ב-qa; אסור למזג לפני כן בלי החלטת המתאם. גרסאות ישנות דוחות את העדכון.
+פתוח: תיקון הבדיקות (qa); גיאוקוד לפיצהלנד ולפיצה פלייס (workflow `geocode`).

@@ -154,7 +154,7 @@ describe('chips', () => {
     assert.equal(await title(r.page), 'פתוח בשישי');
     // S3-0: places with Friday hours (or Shabbat food), and places with no published hours at all after them
     const exp = restaurants.filter(p => st(p, FRI).s !== 'x' && (L.friRanges(p).length || p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת'));
-    const noH = restaurants.filter(p => st(p, FRI).s !== 'x' && !L.friRanges(p).length && !(p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת') && !(p.g && p.g.periods && p.g.periods.length));
+    const noH = restaurants.filter(p => st(p, FRI).s !== 'x' && !L.friRanges(p).length && !(p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת') && !(p.g && p.g.periods && p.g.periods.length) && !(p.src && p.src.periods && p.src.periods.length));
     const fr = exp.filter(p => L.friRanges(p).length).length;
     assert.equal(await sub(r.page), `${fr} פתוחים בשישי` + (exp.length + noH.length - fr ? ` · ${exp.length + noH.length - fr} בלי מידע על שעות` : ''));
     const sts = await r.page.$$eval('#sbody .item .l3 [class^="st-"]', a => a.map(x => x.textContent));
@@ -1455,32 +1455,33 @@ describe('S4-1 iPhone guide styles in CSS', () => {
   });
 });
 
-// S4-5: places from a source other than the Anash booklet (p.src, data/pending-places.json), the filter
+// S4-5: places from a source other than the Anash booklet (p.src, data/places.json since S4-7), the filter
 // 'רק רשימת אנ״ש', and g without loc in the live-data gate (data can remove only a wrong location).
 describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
-  const PENDING = JSON.parse(readFileSync(new URL('../../data/pending-places.json', import.meta.url), 'utf8'));
-  const P = PENDING[0];
-  const liveWith = extra => ({ places: DATA.concat(extra), meta: { ...META, rev: META.rev + 1 } });
+  // פיצה פלייס moved from data/pending-places.json into the live data in S4-7
+  const SRC = DATA.filter(p => p.src);
+  const P = DATA.find(p => p.u === '4c8a7c6');
+  const live = () => ({ places: structuredClone(DATA), meta: { ...META, rev: META.rev + 1 } });
   const LABEL = 'לא מהרשימה של אנ״ש';
   const rowOf = page => page.locator(`#sbody .item[data-u="${P.u}"]`);
-  test('pending-places.json: one place with src, not already in the live data', () => {
-    assert.equal(PENDING.length, 1); assert.ok(P.src && P.src.url && P.src.chk);
-    assert.ok(!DATA.some(p => p.u === P.u));
+  test('the live data: one place with src (פיצה פלייס), a restaurant', () => {
+    assert.equal(SRC.length, 1); assert.ok(P && P.n === 'פיצה פלייס' && P.src && P.src.url && P.src.chk);
+    assert.ok(P.k.startsWith('מסעדה'));
   });
-  test('the live data (incl. any src) and the pending place pass the gate; g without loc passes, a bad loc or src does not', () => {
+  test('the live data (incl. the src place) passes the gate; g without loc passes, a bad loc or src does not', () => {
     // the gate exactly as built into dist/index.html (the app script is not global), run in node
     const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8');
     const code = /const K_OK = [^\n]*;/.exec(html)[0] + '\n' + html.slice(html.indexOf('const isStr = '), html.indexOf('const okCities = '))
       + '\nglobalThis.G = { okSet, okPlace };';
     const ctx = { HC: { chabad: 1, eda: 1, landa: 1, products: 1 } }; vm.runInNewContext(code, ctx);
     const { okSet, okPlace } = ctx.G;
-    const res = (([data, pend]) => {
+    const res = ((data) => {
       const g0 = data.find(p => p.g && p.g.loc && p.g.phone && p.g.periods);
       const noLoc = structuredClone(g0); delete noLoc.g.loc; delete noLoc.g.prec;
       const noLocPrec = structuredClone(g0); delete noLocPrec.g.loc;
       const mk = f => { const p = structuredClone(g0); f(p); return okPlace(p); };
       return {
-        live: okSet(data), withPending: okSet(data.concat(pend)), noLoc: okPlace(noLoc), noLocPrec: okPlace(noLocPrec),
+        live: okSet(data), srcPlace: okPlace(data.find(p => p.u === '4c8a7c6')), noLoc: okPlace(noLoc), noLocPrec: okPlace(noLocPrec),
         noLocOsm: mk(p => { delete p.g.loc; p.g.src = 'osm'; }), noLocBadPrec: mk(p => { delete p.g.loc; p.g.prec = 'x'; }),
         locNull: mk(p => { p.g.loc = null; }), locOut: mk(p => { p.g.loc = { lat: 40, lng: 35 }; }), locNoPrec: mk(p => { delete p.g.prec; }),
         noChk: mk(p => { delete p.g.loc; delete p.g.chk; }), badPhone: mk(p => { delete p.g.loc; p.g.phone = 'x'; }),
@@ -1495,8 +1496,8 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
         srcMotzeiClose: mk(p => { p.src = { list: 'jdn', periods: [{ after: 'shabbat-end', plus: 30, close: '24:30' }] }; }),
         srcMotzeiPlus: mk(p => { p.src = { list: 'jdn', periods: [{ after: 'shabbat-end', plus: -5, close: '23:00' }] }; }),
       };
-    })([DATA, PENDING]);
-    assert.deepEqual(res, { live: true, withPending: true, noLoc: true, noLocPrec: true, noLocOsm: false, noLocBadPrec: false,
+    })(DATA);
+    assert.deepEqual(res, { live: true, srcPlace: true, noLoc: true, noLocPrec: true, noLocOsm: false, noLocBadPrec: false,
       locNull: false, locOut: false, locNoPrec: false, noChk: false, badPhone: false,
       srcJs: false, srcQuote: false, srcChk: false, srcHours: false, srcArr: false, srcNewField: true,
       srcPeriods: true, srcPerBad: false, srcPerNotArr: false, srcMotzeiAfter: false, srcMotzeiClose: false, srcMotzeiPlus: false });
@@ -1516,7 +1517,7 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
     await done(r);
   });
   test('row: subtle label in the secondary line, read with the row; card: source and check date; filter on/off with honest counts', async () => {
-    const r = await go('/', { viewport: PHONE, time: TUE, waitLive: true, liveData: liveWith(PENDING) });
+    const r = await go('/', { viewport: PHONE, time: TUE, waitLive: true, liveData: live() });
     const { page } = r;
     await typeQ(page, P.n);
     const row = rowOf(page);
@@ -1554,7 +1555,7 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
     await page.click('#back'); await page.waitForSelector('#sbody .item');
     // filter: off by default, counted on the button, hides the place; the dialog's total follows
     await typeQ(page, '');
-    const total = DATA.filter(p => p.k.startsWith('מסעדה')).length + 1;
+    const total = DATA.filter(p => p.k.startsWith('מסעדה')).length;
     assert.equal(await sub(page), nPl(total));
     await page.click('#fBtn'); await page.waitForSelector('#dlg.on');
     const opt = page.locator('#dlg .opt[data-anash]');
@@ -1590,8 +1591,7 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
 // counted as open; neutral map marker. After Shabbat end everything is normal (Motzei Shabbat openings, src.periods).
 // Jerusalem: candle lighting Friday 4.12.2026 15:54, Shabbat end Saturday 5.12 17:15 (chabad.org 17:14).
 describe('S4-6 Shabbat window: published hours only, no open/closed status', () => {
-  const PENDING = JSON.parse(readFileSync(new URL('../../data/pending-places.json', import.meta.url), 'utf8'));
-  const PP = PENDING.find(p => p.n === 'פיצה פלייס');
+  const PP = DATA.find(p => p.u === '4c8a7c6'); // פיצה פלייס, in the live data since S4-7
   const JLM = { kl3_f: JSON.stringify({ open: false, hc: [], t: [], food: '', kind: 'מסעדה', city: 'ירושלים', sort: 'dist' }) };
   const JLM_OPEN = { kl3_f: JSON.stringify({ open: true, hc: [], t: [], food: '', kind: 'מסעדה', city: 'ירושלים', sort: 'dist' }) };
   const DOUBT = 'נראה שהמידע אינו מדוייק';
@@ -1600,7 +1600,7 @@ describe('S4-6 Shabbat window: published hours only, no open/closed status', () 
   const H = places.find(p => p.c === 'ירושלים' && p.k.startsWith('מסעדה') && p.g && p.g.loc && p.g.week && !p.g.closed && !p.g.q && !p.src);
   H.n = 'מקום בדיקה שבת'; H.g.periods = [0, 1, 2, 3, 4].map(d => [d, 8, 0, d, 22, 0]).concat([[5, 8, 0, 5, 17, 30]]);
   H.g.week = ['יום שני: 8:00–22:00', 'יום שלישי: 8:00–22:00', 'יום רביעי: 8:00–22:00', 'יום חמישי: 8:00–22:00', 'יום שישי: 8:00–17:30', 'יום שבת: סגור', 'יום ראשון: 8:00–22:00'];
-  const all = places.concat(PENDING);
+  const all = places;
   const live = { places: all, meta: { ...META, rev: META.rev + 1 } };
   const inJlm = p => p.k.startsWith('מסעדה') && (p.c === 'ירושלים' || (cityLL(p.c) && LLof(p) && km(cityLL('ירושלים'), LLof(p)) <= 12));
   const FRI1610 = il(2026, 12, 4, 16, 10), SAT_NOON = il(2026, 12, 5, 12, 0), SAT1720 = il(2026, 12, 5, 17, 20), SAT1750 = il(2026, 12, 5, 17, 50);
