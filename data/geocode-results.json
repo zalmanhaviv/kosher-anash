@@ -1,0 +1,509 @@
+{
+ "generated": "2026-12-05",
+ "source": "OpenStreetMap Nominatim (© OpenStreetMap contributors, ODbL)",
+ "note": "For review only. Nothing here is in data/places.json until the owner approves.",
+ "results": [
+  {
+   "u": "12a524e",
+   "n": "פיצה בפארק",
+   "s": "צומת ספסופה",
+   "c": "ספסופה",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%A1%D7%A4%D7%A1%D7%95%D7%A4%D7%94&countrycodes=il&format=jsonv2&limit=5&street=%D7%A6%D7%95%D7%9E%D7%AA+%D7%A1%D7%A4%D7%A1%D7%95%D7%A4%D7%94"
+  },
+  {
+   "u": "3233b8f",
+   "n": "מאפיית בייקרי",
+   "s": "מאור חיים 3",
+   "c": "צפת",
+   "kind": "approx",
+   "status": "none",
+   "current": {
+    "lat": 32.965079,
+    "lng": 35.488817
+   },
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%A6%D7%A4%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=3+%D7%9E%D7%90%D7%95%D7%A8+%D7%97%D7%99%D7%99%D7%9D"
+  },
+  {
+   "u": "22966ec",
+   "n": "המאפים של גיטי",
+   "s": "ירושלים 35",
+   "c": "צפת",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.970611,
+    "lng": 35.493473
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A6%D7%A4%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=35+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D"
+  },
+  {
+   "u": "4b405b0",
+   "n": "פייער",
+   "s": "שמעון בר יוחאי 1",
+   "c": "צפת",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.970312,
+    "lng": 35.492811
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A6%D7%A4%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=1+%D7%A9%D7%9E%D7%A2%D7%95%D7%9F+%D7%91%D7%A8+%D7%99%D7%95%D7%97%D7%90%D7%99"
+  },
+  {
+   "u": "8c05c70",
+   "n": "פיצה פלוס",
+   "s": "העצמאות 37",
+   "c": "קריית אתא",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.810599,
+    "lng": 35.104664
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%90%D7%AA%D7%90&countrycodes=il&format=jsonv2&limit=5&street=37+%D7%94%D7%A2%D7%A6%D7%9E%D7%90%D7%95%D7%AA"
+  },
+  {
+   "u": "db0b635",
+   "n": "פיצה סלינה",
+   "s": "שדרות ח\"ן 9",
+   "c": "קריית ביאליק",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.86013,
+    "lng": 35.104371
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%97%22%D7%9F"
+  },
+  {
+   "u": "166f659",
+   "n": "פרידמנ'ס",
+   "s": "קדושי השואה 9",
+   "c": "קריית שמואל",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.841063,
+    "lng": 35.069976
+   },
+   "proposed": null,
+   "reason": "town 'חיפה' ≠ 'קריית שמואל'",
+   "query": "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%A9%D7%9E%D7%95%D7%90%D7%9C&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A7%D7%93%D7%95%D7%A9%D7%99+%D7%94%D7%A9%D7%95%D7%90%D7%94"
+  },
+  {
+   "u": "f32572d",
+   "n": "שבולת התקווה",
+   "s": "דוד אלעזר 107",
+   "c": "אור יהודה",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.026889,
+    "lng": 34.866406
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%95%D7%A8+%D7%99%D7%94%D7%95%D7%93%D7%94&countrycodes=il&format=jsonv2&limit=5&street=107+%D7%93%D7%95%D7%93+%D7%90%D7%9C%D7%A2%D7%96%D7%A8"
+  },
+  {
+   "u": "2ddfb5c",
+   "n": "פיצה סטורי",
+   "s": "רבי שמעון בן שטח 8",
+   "c": "אלעד",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.055668,
+    "lng": 34.960104
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%9C%D7%A2%D7%93&countrycodes=il&format=jsonv2&limit=5&street=8+%D7%A8%D7%91%D7%99+%D7%A9%D7%9E%D7%A2%D7%95%D7%9F+%D7%91%D7%9F+%D7%A9%D7%98%D7%97"
+  },
+  {
+   "u": "82c06b9",
+   "n": "אטליוני",
+   "s": "ירושלים 36",
+   "c": "בני ברק",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.086708,
+    "lng": 34.830116
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=36+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D"
+  },
+  {
+   "u": "929d4f3",
+   "n": "פינת הגלידה",
+   "s": "רבי עקיבא 67",
+   "c": "בני ברק",
+   "kind": "missing",
+   "status": "accepted",
+   "current": null,
+   "proposed": {
+    "loc": {
+     "lat": 32.086346,
+     "lng": 34.830222
+    },
+    "prec": "house",
+    "src": "osm",
+    "chk": "2026-12"
+   },
+   "reason": null,
+   "query": "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=67+%D7%A8%D7%91%D7%99+%D7%A2%D7%A7%D7%99%D7%91%D7%90"
+  },
+  {
+   "u": "6976de0",
+   "n": "פיצה ועוד בטאבון",
+   "s": "ז'בוטינסקי 134",
+   "c": "בני ברק",
+   "kind": "missing",
+   "status": "doubtful",
+   "current": null,
+   "proposed": null,
+   "reason": "road 'זאב ז'בוטינסקי' ≠ 'ז'בוטינסקי'",
+   "query": "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=134+%D7%96%27%D7%91%D7%95%D7%98%D7%99%D7%A0%D7%A1%D7%A7%D7%99"
+  },
+  {
+   "u": "3a684c3",
+   "n": "טשולנטרק (ליל שישי)",
+   "s": "רחוב הרב יעקב לנדאו",
+   "c": "בני ברק",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=%D7%A8%D7%97%D7%95%D7%91+%D7%94%D7%A8%D7%91+%D7%99%D7%A2%D7%A7%D7%91+%D7%9C%D7%A0%D7%93%D7%90%D7%95"
+  },
+  {
+   "u": "157c9e5",
+   "n": "פלאפל ברכת השם",
+   "s": "נחמה וינר 9",
+   "c": "נתניה",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.294118,
+    "lng": 34.853723
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A0%D7%AA%D7%A0%D7%99%D7%94&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A0%D7%97%D7%9E%D7%94+%D7%95%D7%99%D7%A0%D7%A8"
+  },
+  {
+   "u": "5292f86",
+   "n": "פיצה גולד",
+   "s": "הגאון מוילנה 1",
+   "c": "עמנואל",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%A2%D7%9E%D7%A0%D7%95%D7%90%D7%9C&countrycodes=il&format=jsonv2&limit=5&street=1+%D7%94%D7%92%D7%90%D7%95%D7%9F+%D7%9E%D7%95%D7%99%D7%9C%D7%A0%D7%94"
+  },
+  {
+   "u": "b299fa2",
+   "n": "מאפיית מהדרין",
+   "s": "אבשלום גיסין 86",
+   "c": "פתח תקווה",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.09949,
+    "lng": 34.870072
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A4%D7%AA%D7%97+%D7%AA%D7%A7%D7%95%D7%95%D7%94&countrycodes=il&format=jsonv2&limit=5&street=86+%D7%90%D7%91%D7%A9%D7%9C%D7%95%D7%9D+%D7%92%D7%99%D7%A1%D7%99%D7%9F"
+  },
+  {
+   "u": "43454fe",
+   "n": "Jetlek",
+   "s": "הרצל 26",
+   "c": "אופקים",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.312507,
+    "lng": 34.621337
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%95%D7%A4%D7%A7%D7%99%D7%9D&countrycodes=il&format=jsonv2&limit=5&street=26+%D7%94%D7%A8%D7%A6%D7%9C"
+  },
+  {
+   "u": "2b99b05",
+   "n": "מעדניית הרובע",
+   "s": "הורקנוס 22",
+   "c": "אשדוד",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.792187,
+    "lng": 34.660967
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=22+%D7%94%D7%95%D7%A8%D7%A7%D7%A0%D7%95%D7%A1"
+  },
+  {
+   "u": "942ea01",
+   "n": "דלקרם",
+   "s": "גשר עד הלום 3",
+   "c": "אשדוד",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.801196,
+    "lng": 34.661403
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=3+%D7%92%D7%A9%D7%A8+%D7%A2%D7%93+%D7%94%D7%9C%D7%95%D7%9D"
+  },
+  {
+   "u": "206cd5e",
+   "n": "אגרויסע פיצה",
+   "s": "רשב\"י 15",
+   "c": "אשדוד",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.789185,
+    "lng": 34.663259
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=15+%D7%A8%D7%A9%D7%91%22%D7%99"
+  },
+  {
+   "u": "e50ccfa",
+   "n": "עידן הפיצה",
+   "s": "יהודה הנשיא 8",
+   "c": "אשדוד",
+   "kind": "missing",
+   "status": "doubtful",
+   "current": null,
+   "proposed": null,
+   "reason": "road 'רבי יהודה הנשיא' ≠ 'יהודה הנשיא'; road 'רבי יהודה הנשיא' ≠ 'יהודה הנשיא'; road 'רבי יהודה הנשיא' ≠ 'יהודה הנשיא'",
+   "query": "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=8+%D7%99%D7%94%D7%95%D7%93%D7%94+%D7%94%D7%A0%D7%A9%D7%99%D7%90"
+  },
+  {
+   "u": "cbac859",
+   "n": "עידן הפיצה",
+   "s": "הפרחים 20",
+   "c": "אשדוד",
+   "kind": "missing",
+   "status": "accepted",
+   "current": null,
+   "proposed": {
+    "loc": {
+     "lat": 31.786877,
+     "lng": 34.651674
+    },
+    "prec": "house",
+    "src": "osm",
+    "chk": "2026-12"
+   },
+   "reason": null,
+   "query": "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=20+%D7%94%D7%A4%D7%A8%D7%97%D7%99%D7%9D"
+  },
+  {
+   "u": "a1342fa",
+   "n": "לחמני",
+   "s": "הנשיא 4",
+   "c": "אשקלון",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.672046,
+    "lng": 34.562318
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&countrycodes=il&format=jsonv2&limit=5&street=4+%D7%94%D7%A0%D7%A9%D7%99%D7%90"
+  },
+  {
+   "u": "6b72a2a",
+   "n": "טשולנטרק (ליל שישי)",
+   "s": "רחוב התמר",
+   "c": "בית חלקיה",
+   "kind": "approx",
+   "status": "none",
+   "current": {
+    "lat": 31.793038,
+    "lng": 34.809467
+   },
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%91%D7%99%D7%AA+%D7%97%D7%9C%D7%A7%D7%99%D7%94&countrycodes=il&format=jsonv2&limit=5&street=%D7%A8%D7%97%D7%95%D7%91+%D7%94%D7%AA%D7%9E%D7%A8"
+  },
+  {
+   "u": "3a2efdd",
+   "n": "מאפה מלכות",
+   "s": "שדרות גת 42",
+   "c": "קריית גת",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.62902,
+    "lng": 34.772428
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%92%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=42+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%92%D7%AA"
+  },
+  {
+   "u": "d5c9ab7",
+   "n": "הצרפתי",
+   "s": "שדרות ירושלים 40",
+   "c": "קריית מלאכי",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%9E%D7%9C%D7%90%D7%9B%D7%99&countrycodes=il&format=jsonv2&limit=5&street=40+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D"
+  },
+  {
+   "u": "2d8889e",
+   "n": "מאפיית ידעי",
+   "s": "עומר 9",
+   "c": "קריית מלאכי",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%9E%D7%9C%D7%90%D7%9B%D7%99&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A2%D7%95%D7%9E%D7%A8"
+  },
+  {
+   "u": "f73fceb",
+   "n": "טוסטוב",
+   "s": "ההסתדרות 7",
+   "c": "שדרות",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.524851,
+    "lng": 34.591756
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A9%D7%93%D7%A8%D7%95%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=7+%D7%94%D7%94%D7%A1%D7%AA%D7%93%D7%A8%D7%95%D7%AA"
+  },
+  {
+   "u": "62b78c2",
+   "n": "מאפיית שובע שמחות",
+   "s": "שדרות נהר הירדן 1",
+   "c": "ביתר עלית",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%91%D7%99%D7%AA%D7%A8+%D7%A2%D7%9C%D7%99%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=1+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%A0%D7%94%D7%A8+%D7%94%D7%99%D7%A8%D7%93%D7%9F"
+  },
+  {
+   "u": "51ce2e1",
+   "n": "זלמנס",
+   "s": "בנין דוד 18",
+   "c": "ביתר עלית",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%91%D7%99%D7%AA%D7%A8+%D7%A2%D7%9C%D7%99%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=18+%D7%91%D7%A0%D7%99%D7%9F+%D7%93%D7%95%D7%93"
+  },
+  {
+   "u": "344eeb1",
+   "n": "משה דברי סושי שף",
+   "s": "רועי קליין 21",
+   "c": "בית שמש",
+   "kind": "missing",
+   "status": "none",
+   "current": null,
+   "proposed": null,
+   "reason": "Nominatim returned nothing",
+   "query": "addressdetails=1&city=%D7%91%D7%99%D7%AA+%D7%A9%D7%9E%D7%A9&countrycodes=il&format=jsonv2&limit=5&street=21+%D7%A8%D7%95%D7%A2%D7%99+%D7%A7%D7%9C%D7%99%D7%99%D7%9F"
+  },
+  {
+   "u": "7ec4cf7",
+   "n": "זלמנס",
+   "s": "יגאל אלון 6",
+   "c": "בית שמש",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.755974,
+    "lng": 34.984105
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%91%D7%99%D7%AA+%D7%A9%D7%9E%D7%A9&countrycodes=il&format=jsonv2&limit=5&street=6+%D7%99%D7%92%D7%90%D7%9C+%D7%90%D7%9C%D7%95%D7%9F"
+  },
+  {
+   "u": "38369f4",
+   "n": "פיצה אורי",
+   "s": "יעקב אליאב 3",
+   "c": "ירושלים",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 31.793832,
+    "lng": 35.1879
+   },
+   "proposed": null,
+   "reason": "town 'ירושלים | القدس' ≠ 'ירושלים'",
+   "query": "addressdetails=1&city=%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&countrycodes=il&format=jsonv2&limit=5&street=3+%D7%99%D7%A2%D7%A7%D7%91+%D7%90%D7%9C%D7%99%D7%90%D7%91"
+  },
+  {
+   "u": "c0639a2",
+   "n": "מסעדת החברים",
+   "s": "גולדה מאיר 255 קניון רמות",
+   "c": "ירושלים",
+   "kind": "missing",
+   "status": "doubtful",
+   "current": null,
+   "proposed": null,
+   "reason": "town 'ירושלים | القدس' ≠ 'ירושלים'; town 'ירושלים | القدس' ≠ 'ירושלים'; town 'ירושלים | القدس' ≠ 'ירושלים'",
+   "query": "addressdetails=1&city=%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&countrycodes=il&format=jsonv2&limit=5&street=255+%D7%92%D7%95%D7%9C%D7%93%D7%94+%D7%9E%D7%90%D7%99%D7%A8"
+  },
+  {
+   "u": "e313815",
+   "n": "דוד בישולים",
+   "s": "החינוך העברי 6",
+   "c": "נתניה",
+   "kind": "approx",
+   "status": "doubtful",
+   "current": {
+    "lat": 32.307946,
+    "lng": 34.877667
+   },
+   "proposed": null,
+   "reason": "only street level again – no better than the current location",
+   "query": "addressdetails=1&city=%D7%A0%D7%AA%D7%A0%D7%99%D7%94&countrycodes=il&format=jsonv2&limit=5&street=6+%D7%94%D7%97%D7%99%D7%A0%D7%95%D7%9A+%D7%94%D7%A2%D7%91%D7%A8%D7%99"
+  }
+ ]
+}

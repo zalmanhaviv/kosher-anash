@@ -1,0 +1,1691 @@
+{
+ "addressdetails=1&city=%D7%A1%D7%A4%D7%A1%D7%95%D7%A4%D7%94&countrycodes=il&format=jsonv2&limit=5&street=%D7%A6%D7%95%D7%9E%D7%AA+%D7%A1%D7%A4%D7%A1%D7%95%D7%A4%D7%94": [],
+ "addressdetails=1&city=%D7%A6%D7%A4%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=3+%D7%9E%D7%90%D7%95%D7%A8+%D7%97%D7%99%D7%99%D7%9D": [],
+ "addressdetails=1&city=%D7%A6%D7%A4%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=35+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D": [
+  {
+   "place_id": 210515054,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 504030492,
+   "lat": "32.9706109",
+   "lon": "35.4934725",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053396688029297285,
+   "addresstype": "residential",
+   "name": "ירושלים",
+   "display_name": "ירושלים, העיר העתיקה, צפת, נפת צפת, מחוז הצפון, 1311502, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "neighbourhood": "העיר העתיקה",
+    "town": "צפת",
+    "state_district": "נפת צפת",
+    "state": "מחוז הצפון",
+    "ISO3166-2-lvl4": "IL-Z",
+    "postcode": "1311502",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.9687976",
+    "32.9713513",
+    "35.4931404",
+    "35.4951815"
+   ]
+  },
+  {
+   "place_id": 210583654,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 69887204,
+   "lat": "32.9673026",
+   "lon": "35.4965429",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053396688029297285,
+   "addresstype": "residential",
+   "name": "ירושלים",
+   "display_name": "ירושלים, קריית האמנים, צפת, נפת צפת, מחוז הצפון, 1311502, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "neighbourhood": "קריית האמנים",
+    "town": "צפת",
+    "state_district": "נפת צפת",
+    "state": "מחוז הצפון",
+    "ISO3166-2-lvl4": "IL-Z",
+    "postcode": "1311502",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.9661461",
+    "32.9688138",
+    "35.4955099",
+    "35.4969650"
+   ]
+  },
+  {
+   "place_id": 210655330,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1363968847,
+   "lat": "32.9698376",
+   "lon": "35.4969041",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053396688029297285,
+   "addresstype": "residential",
+   "name": "ירושלים",
+   "display_name": "ירושלים, מעלה כנען, צפת, נפת צפת, מחוז הצפון, 1311502, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "neighbourhood": "מעלה כנען",
+    "town": "צפת",
+    "state_district": "נפת צפת",
+    "state": "מחוז הצפון",
+    "ISO3166-2-lvl4": "IL-Z",
+    "postcode": "1311502",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.9692746",
+    "32.9703346",
+    "35.4966794",
+    "35.4969126"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A6%D7%A4%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=1+%D7%A9%D7%9E%D7%A2%D7%95%D7%9F+%D7%91%D7%A8+%D7%99%D7%95%D7%97%D7%90%D7%99": [
+  {
+   "place_id": 211074720,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 69985753,
+   "lat": "32.9703122",
+   "lon": "35.4928110",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053396688029297285,
+   "addresstype": "residential",
+   "name": "שמעון בר יוחאי",
+   "display_name": "שמעון בר יוחאי, העיר העתיקה, צפת, נפת צפת, מחוז הצפון, 1311502, ישראל",
+   "address": {
+    "road": "שמעון בר יוחאי",
+    "neighbourhood": "העיר העתיקה",
+    "town": "צפת",
+    "state_district": "נפת צפת",
+    "state": "מחוז הצפון",
+    "ISO3166-2-lvl4": "IL-Z",
+    "postcode": "1311502",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.9694880",
+    "32.9709552",
+    "35.4922352",
+    "35.4937885"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%90%D7%AA%D7%90&countrycodes=il&format=jsonv2&limit=5&street=37+%D7%94%D7%A2%D7%A6%D7%9E%D7%90%D7%95%D7%AA": [
+  {
+   "place_id": 209939467,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1204904726,
+   "lat": "32.8105986",
+   "lon": "35.1046636",
+   "category": "highway",
+   "type": "primary",
+   "place_rank": 26,
+   "importance": 0.05338695887693595,
+   "addresstype": "primary",
+   "name": "העצמאות",
+   "display_name": "העצמאות, בית וגן, קרית אתא, נפת חיפה, מחוז חיפה, 2820313, ישראל",
+   "address": {
+    "road": "העצמאות",
+    "suburb": "בית וגן",
+    "town": "קרית אתא",
+    "state_district": "נפת חיפה",
+    "state": "מחוז חיפה",
+    "ISO3166-2-lvl4": "IL-HA",
+    "postcode": "2820313",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.8095309",
+    "32.8116691",
+    "35.1045470",
+    "35.1047533"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%91%D7%99%D7%90%D7%9C%D7%99%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%97%22%D7%9F": [
+  {
+   "place_id": 210427052,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 812579884,
+   "lat": "32.8601302",
+   "lon": "35.1043707",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05338584039063093,
+   "addresstype": "tertiary",
+   "name": "שדרות ח\"ן",
+   "display_name": "שדרות ח\"ן, נאות אפק, צור שלום, קרית ביאליק, נפת חיפה, מחוז חיפה, 2641422, ישראל",
+   "address": {
+    "road": "שדרות ח\"ן",
+    "suburb": "נאות אפק",
+    "town": "קרית ביאליק",
+    "state_district": "נפת חיפה",
+    "state": "מחוז חיפה",
+    "ISO3166-2-lvl4": "IL-HA",
+    "postcode": "2641422",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.8599078",
+    "32.8602793",
+    "35.1035132",
+    "35.1052038"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%A9%D7%9E%D7%95%D7%90%D7%9C&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A7%D7%93%D7%95%D7%A9%D7%99+%D7%94%D7%A9%D7%95%D7%90%D7%94": [
+  {
+   "place_id": 210878157,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 65466403,
+   "lat": "32.8410631",
+   "lon": "35.0699760",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053386398870832345,
+   "addresstype": "residential",
+   "name": "קדושי השואה",
+   "display_name": "קדושי השואה, קרית חיים, רובע קריית חיים - קריית שמואל, חיפה, נפת חיפה, מחוז חיפה, 2905344, ישראל",
+   "address": {
+    "road": "קדושי השואה",
+    "suburb": "קרית חיים",
+    "city_district": "רובע קריית חיים - קריית שמואל",
+    "city": "חיפה",
+    "state_district": "נפת חיפה",
+    "state": "מחוז חיפה",
+    "ISO3166-2-lvl4": "IL-HA",
+    "postcode": "2905344",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.8405249",
+    "32.8414829",
+    "35.0691530",
+    "35.0705905"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%95%D7%A8+%D7%99%D7%94%D7%95%D7%93%D7%94&countrycodes=il&format=jsonv2&limit=5&street=107+%D7%93%D7%95%D7%93+%D7%90%D7%9C%D7%A2%D7%96%D7%A8": [
+  {
+   "place_id": 210400278,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1086433134,
+   "lat": "32.0275801",
+   "lon": "34.8657784",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "דוד אלעזר",
+   "display_name": "דוד אלעזר, נווה רבין, שכונת האקדמאים, אור יהודה, נפת תל אביב, מחוז תל אביב, 6019000, ישראל",
+   "address": {
+    "road": "דוד אלעזר",
+    "neighbourhood": "נווה רבין",
+    "suburb": "שכונת האקדמאים",
+    "town": "אור יהודה",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "6019000",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0271444",
+    "32.0280164",
+    "34.8653766",
+    "34.8661807"
+   ]
+  },
+  {
+   "place_id": 210312512,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 48823327,
+   "lat": "32.0285213",
+   "lon": "34.8648973",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "דוד אלעזר",
+   "display_name": "דוד אלעזר, שכונת האקדמאים, אור יהודה, נפת תל אביב, מחוז תל אביב, 6040725, ישראל",
+   "address": {
+    "road": "דוד אלעזר",
+    "suburb": "שכונת האקדמאים",
+    "town": "אור יהודה",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "6040725",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0281507",
+    "32.0289158",
+    "34.8645683",
+    "34.8652573"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%9C%D7%A2%D7%93&countrycodes=il&format=jsonv2&limit=5&street=8+%D7%A8%D7%91%D7%99+%D7%A9%D7%9E%D7%A2%D7%95%D7%9F+%D7%91%D7%9F+%D7%A9%D7%98%D7%97": [
+  {
+   "place_id": 213190726,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 34030091,
+   "lat": "32.0546507",
+   "lon": "34.9646197",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05338827420462345,
+   "addresstype": "tertiary",
+   "name": "רבי שמעון בן שטח",
+   "display_name": "רבי שמעון בן שטח, אלעד, נפת פתח תקווה, מחוז המרכז, 4082027, ישראל",
+   "address": {
+    "road": "רבי שמעון בן שטח",
+    "town": "אלעד",
+    "state_district": "נפת פתח תקווה",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4082027",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0531385",
+    "32.0561230",
+    "34.9639989",
+    "34.9651039"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=36+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D": [
+  {
+   "place_id": 209788143,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 157505864,
+   "lat": "32.0830293",
+   "lon": "34.8281871",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "ירושלים",
+   "display_name": "ירושלים, הר שלום, בני ברק, נפת תל אביב, מחוז תל אביב, 5158103, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "suburb": "הר שלום",
+    "town": "בני ברק",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "5158103",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0825765",
+    "32.0849391",
+    "34.8253319",
+    "34.8298446"
+   ]
+  },
+  {
+   "place_id": 209786373,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 157505868,
+   "lat": "32.0867083",
+   "lon": "34.8301156",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "residential",
+   "name": "ירושלים",
+   "display_name": "ירושלים, הר שלום, בני ברק, נפת תל אביב, מחוז תל אביב, 5144003, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "suburb": "הר שלום",
+    "town": "בני ברק",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "5144003",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0863089",
+    "32.0871077",
+    "34.8300304",
+    "34.8302008"
+   ]
+  },
+  {
+   "place_id": 209800720,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 956951521,
+   "lat": "32.0854091",
+   "lon": "34.8299252",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "ירושלים",
+   "display_name": "ירושלים, הר שלום, בני ברק, נפת תל אביב, מחוז תל אביב, 5144003, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "suburb": "הר שלום",
+    "town": "בני ברק",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "5144003",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0851028",
+    "32.0857155",
+    "34.8298698",
+    "34.8299803"
+   ]
+  },
+  {
+   "place_id": 210186113,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 116734072,
+   "lat": "32.0745822",
+   "lon": "34.8292959",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "ירושלים",
+   "display_name": "ירושלים, רמת יצחק, רמת גן, נפת תל אביב, מחוז תל אביב, 5236444, ישראל",
+   "address": {
+    "road": "ירושלים",
+    "suburb": "רמת יצחק",
+    "town": "רמת גן",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "5236444",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0744486",
+    "32.0748823",
+    "34.8253611",
+    "34.8332182"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=67+%D7%A8%D7%91%D7%99+%D7%A2%D7%A7%D7%99%D7%91%D7%90": [
+  {
+   "place_id": 210695431,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 7372055444,
+   "lat": "32.0863456",
+   "lon": "34.8302218",
+   "category": "place",
+   "type": "house",
+   "place_rank": 30,
+   "importance": 7.500038147550191e-05,
+   "addresstype": "place",
+   "name": "",
+   "display_name": "67, רבי עקיבא, הר שלום, בני ברק, נפת תל אביב, מחוז תל אביב, 5144003, ישראל",
+   "address": {
+    "house_number": "67",
+    "road": "רבי עקיבא",
+    "suburb": "הר שלום",
+    "town": "בני ברק",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "5144003",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0862956",
+    "32.0863956",
+    "34.8301718",
+    "34.8302718"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=134+%D7%96%27%D7%91%D7%95%D7%98%D7%99%D7%A0%D7%A1%D7%A7%D7%99": [
+  {
+   "place_id": 210476145,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 1696708060,
+   "lat": "32.0903978",
+   "lon": "34.8223879",
+   "category": "place",
+   "type": "house",
+   "place_rank": 30,
+   "importance": 7.500038147550191e-05,
+   "addresstype": "place",
+   "name": "",
+   "display_name": "134, זאב ז'בוטינסקי, בן גוריון, רמת גן, נפת תל אביב, מחוז תל אביב, 5241645, ישראל",
+   "address": {
+    "house_number": "134",
+    "road": "זאב ז'בוטינסקי",
+    "suburb": "בן גוריון",
+    "town": "רמת גן",
+    "state_district": "נפת תל אביב",
+    "state": "מחוז תל אביב",
+    "ISO3166-2-lvl4": "IL-TA",
+    "postcode": "5241645",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0903478",
+    "32.0904478",
+    "34.8223379",
+    "34.8224379"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%91%D7%A0%D7%99+%D7%91%D7%A8%D7%A7&countrycodes=il&format=jsonv2&limit=5&street=%D7%A8%D7%97%D7%95%D7%91+%D7%94%D7%A8%D7%91+%D7%99%D7%A2%D7%A7%D7%91+%D7%9C%D7%A0%D7%93%D7%90%D7%95": [],
+ "addressdetails=1&city=%D7%A0%D7%AA%D7%A0%D7%99%D7%94&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A0%D7%97%D7%9E%D7%94+%D7%95%D7%99%D7%A0%D7%A8": [
+  {
+   "place_id": 209896023,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1079293704,
+   "lat": "32.2950507",
+   "lon": "34.8540387",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053400989547569964,
+   "addresstype": "residential",
+   "name": "נחמה וינר",
+   "display_name": "נחמה וינר, רמת ידין, נתניה, נפת השרון, מחוז המרכז, 4246382, ישראל",
+   "address": {
+    "road": "נחמה וינר",
+    "neighbourhood": "רמת ידין",
+    "suburb": "רמת ידין",
+    "town": "נתניה",
+    "state_district": "נפת השרון",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4246382",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.2945292",
+    "32.2955721",
+    "34.8538551",
+    "34.8542223"
+   ]
+  },
+  {
+   "place_id": 214601677,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1079293706,
+   "lat": "32.2937503",
+   "lon": "34.8535213",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053400989547569964,
+   "addresstype": "residential",
+   "name": "נחמה וינר",
+   "display_name": "נחמה וינר, רמת ידין, נאות שקד, נתניה, נפת השרון, מחוז המרכז, 4246382, ישראל",
+   "address": {
+    "road": "נחמה וינר",
+    "neighbourhood": "רמת ידין",
+    "suburb": "נאות שקד",
+    "town": "נתניה",
+    "state_district": "נפת השרון",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4246382",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.2935099",
+    "32.2940485",
+    "34.8533055",
+    "34.8536633"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A2%D7%9E%D7%A0%D7%95%D7%90%D7%9C&countrycodes=il&format=jsonv2&limit=5&street=1+%D7%94%D7%92%D7%90%D7%95%D7%9F+%D7%9E%D7%95%D7%99%D7%9C%D7%A0%D7%94": [],
+ "addressdetails=1&city=%D7%A4%D7%AA%D7%97+%D7%AA%D7%A7%D7%95%D7%95%D7%94&countrycodes=il&format=jsonv2&limit=5&street=86+%D7%90%D7%91%D7%A9%D7%9C%D7%95%D7%9D+%D7%92%D7%99%D7%A1%D7%99%D7%9F": [
+  {
+   "place_id": 209813252,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1126593813,
+   "lat": "32.0996132",
+   "lon": "34.8700829",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "אבשלום גיסין",
+   "display_name": "אבשלום גיסין, אזור התעשייה קריית אריה, פתח תקווה, נפת פתח תקווה, מחוז המרכז, 4951448, ישראל",
+   "address": {
+    "road": "אבשלום גיסין",
+    "industrial": "אזור התעשייה קריית אריה",
+    "suburb": "אזור התעשייה קריית אריה",
+    "town": "פתח תקווה",
+    "state_district": "נפת פתח תקווה",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4951448",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0960286",
+    "32.0996668",
+    "34.8591901",
+    "34.8813922"
+   ]
+  },
+  {
+   "place_id": 210527567,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 166973328,
+   "lat": "32.0982052",
+   "lon": "34.8838025",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "אבשלום גיסין",
+   "display_name": "אבשלום גיסין, אם המושבות החדשה, פתח תקווה, נפת פתח תקווה, מחוז המרכז, 4933911, ישראל",
+   "address": {
+    "road": "אבשלום גיסין",
+    "suburb": "אם המושבות החדשה",
+    "town": "פתח תקווה",
+    "state_district": "נפת פתח תקווה",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4933911",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0980264",
+    "32.0983484",
+    "34.8813922",
+    "34.8862129"
+   ]
+  },
+  {
+   "place_id": 210536269,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 210713021,
+   "lat": "32.0956414",
+   "lon": "34.8576972",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "residential",
+   "name": "אבשלום גיסין",
+   "display_name": "אבשלום גיסין, אזור התעשייה קריית אריה, פתח תקווה, נפת פתח תקווה, מחוז המרכז, 4951448, ישראל",
+   "address": {
+    "road": "אבשלום גיסין",
+    "industrial": "אזור התעשייה קריית אריה",
+    "suburb": "אזור התעשייה קריית אריה",
+    "town": "פתח תקווה",
+    "state_district": "נפת פתח תקווה",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4951448",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0956318",
+    "32.0964907",
+    "34.8571410",
+    "34.8587275"
+   ]
+  },
+  {
+   "place_id": 209802371,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1126593815,
+   "lat": "32.0980614",
+   "lon": "34.8833730",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053408333714808846,
+   "addresstype": "tertiary",
+   "name": "אבשלום גיסין",
+   "display_name": "אבשלום גיסין, נווה גן, אם המושבות החדשה, פתח תקווה, נפת פתח תקווה, מחוז המרכז, 4933911, ישראל",
+   "address": {
+    "road": "אבשלום גיסין",
+    "neighbourhood": "נווה גן",
+    "suburb": "אם המושבות החדשה",
+    "town": "פתח תקווה",
+    "state_district": "נפת פתח תקווה",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4933911",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.0979259",
+    "32.0981700",
+    "34.8814490",
+    "34.8852986"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%95%D7%A4%D7%A7%D7%99%D7%9D&countrycodes=il&format=jsonv2&limit=5&street=26+%D7%94%D7%A8%D7%A6%D7%9C": [
+  {
+   "place_id": 47885242,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 417122268,
+   "lat": "31.3125066",
+   "lon": "34.6213374",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.053386084534981275,
+   "addresstype": "secondary",
+   "name": "הרצל",
+   "display_name": "הרצל, אופקים, נפת באר שבע, מחוז הדרום, ישראל",
+   "address": {
+    "road": "הרצל",
+    "town": "אופקים",
+    "state_district": "נפת באר שבע",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.3095907",
+    "31.3155074",
+    "34.6207191",
+    "34.6213827"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=22+%D7%94%D7%95%D7%A8%D7%A7%D7%A0%D7%95%D7%A1": [
+  {
+   "place_id": 48032232,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 252847678,
+   "lat": "31.7921867",
+   "lon": "34.6609673",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053400354772259066,
+   "addresstype": "residential",
+   "name": "הורקנוס",
+   "display_name": "הורקנוס, רובע ז', אשדוד, נפת אשקלון, מחוז הדרום, 7757403, ישראל",
+   "address": {
+    "road": "הורקנוס",
+    "quarter": "רובע ז'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757403",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7915076",
+    "31.7928658",
+    "34.6607564",
+    "34.6611781"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=3+%D7%92%D7%A9%D7%A8+%D7%A2%D7%93+%D7%94%D7%9C%D7%95%D7%9D": [
+  {
+   "place_id": 47952274,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 120794381,
+   "lat": "31.8011962",
+   "lon": "34.6614026",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053400354772259066,
+   "addresstype": "residential",
+   "name": "גשר עד הלום",
+   "display_name": "גשר עד הלום, רובע ג', קריית חלוצים, אשדוד, נפת אשקלון, מחוז הדרום, 7750502, ישראל",
+   "address": {
+    "road": "גשר עד הלום",
+    "quarter": "רובע ג'",
+    "suburb": "קריית חלוצים",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7750502",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.8011127",
+    "31.8012033",
+    "34.6601358",
+    "34.6626725"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=15+%D7%A8%D7%A9%D7%91%22%D7%99": [
+  {
+   "place_id": 47883436,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 245490586,
+   "lat": "31.7891850",
+   "lon": "34.6632590",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.053400354772259066,
+   "addresstype": "tertiary",
+   "name": "רשב\"י",
+   "display_name": "רשב\"י, רובע ז', אשדוד, נפת אשקלון, מחוז הדרום, 7757403, ישראל",
+   "address": {
+    "road": "רשב\"י",
+    "quarter": "רובע ז'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757403",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7888414",
+    "31.7894951",
+    "34.6623001",
+    "34.6641967"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=8+%D7%99%D7%94%D7%95%D7%93%D7%94+%D7%94%D7%A0%D7%A9%D7%99%D7%90": [
+  {
+   "place_id": 428751050,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 14212878844,
+   "lat": "31.7913249",
+   "lon": "34.6656353",
+   "category": "shop",
+   "type": "supermarket",
+   "place_rank": 30,
+   "importance": 6.702143892571935e-05,
+   "addresstype": "shop",
+   "name": "פאן כאן",
+   "display_name": "פאן כאן, 8, רבי יהודה הנשיא, רובע ז', אשדוד, נפת אשקלון, מחוז הדרום, 7757403, ישראל",
+   "address": {
+    "shop": "פאן כאן",
+    "house_number": "8",
+    "road": "רבי יהודה הנשיא",
+    "quarter": "רובע ז'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757403",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7912749",
+    "31.7913749",
+    "34.6655853",
+    "34.6656853"
+   ]
+  },
+  {
+   "place_id": 428758642,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 14213004880,
+   "lat": "31.7914176",
+   "lon": "34.6658037",
+   "category": "shop",
+   "type": "mobile_phone",
+   "place_rank": 30,
+   "importance": 6.702143892571935e-05,
+   "addresstype": "shop",
+   "name": "קווי מהדרין",
+   "display_name": "קווי מהדרין, 8, רבי יהודה הנשיא, רובע ז', אשדוד, נפת אשקלון, מחוז הדרום, 7757403, ישראל",
+   "address": {
+    "shop": "קווי מהדרין",
+    "house_number": "8",
+    "road": "רבי יהודה הנשיא",
+    "quarter": "רובע ז'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757403",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7913676",
+    "31.7914676",
+    "34.6657537",
+    "34.6658537"
+   ]
+  },
+  {
+   "place_id": 428758808,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 14212882396,
+   "lat": "31.7913701",
+   "lon": "34.6657956",
+   "category": "amenity",
+   "type": "bank",
+   "place_rank": 30,
+   "importance": 6.702143892571935e-05,
+   "addresstype": "amenity",
+   "name": "בנק מרכנתיל",
+   "display_name": "בנק מרכנתיל, 8, רבי יהודה הנשיא, רובע ז', אשדוד, נפת אשקלון, מחוז הדרום, 7757403, ישראל",
+   "address": {
+    "amenity": "בנק מרכנתיל",
+    "house_number": "8",
+    "road": "רבי יהודה הנשיא",
+    "quarter": "רובע ז'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757403",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7913201",
+    "31.7914201",
+    "34.6657456",
+    "34.6658456"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%A9%D7%93%D7%95%D7%93&countrycodes=il&format=jsonv2&limit=5&street=20+%D7%94%D7%A4%D7%A8%D7%97%D7%99%D7%9D": [
+  {
+   "place_id": 48016611,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 192079242,
+   "lat": "31.7868774",
+   "lon": "34.6516738",
+   "category": "building",
+   "type": "yes",
+   "place_rank": 30,
+   "importance": 6.702143892571935e-05,
+   "addresstype": "building",
+   "name": "",
+   "display_name": "20, שדרות הפרחים, רובע ח', אשדוד, נפת אשקלון, מחוז הדרום, 7757320, ישראל",
+   "address": {
+    "house_number": "20",
+    "road": "שדרות הפרחים",
+    "quarter": "רובע ח'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757320",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7867432",
+    "31.7869800",
+    "34.6515492",
+    "34.6517796"
+   ]
+  },
+  {
+   "place_id": 48052900,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 3824668109,
+   "lat": "31.7869078",
+   "lon": "34.6517488",
+   "category": "amenity",
+   "type": "pharmacy",
+   "place_rank": 30,
+   "importance": 6.702143892571935e-05,
+   "addresstype": "amenity",
+   "name": "מדיק פארם אילונה",
+   "display_name": "מדיק פארם אילונה, 20, שדרות הפרחים, רובע ח', אשדוד, נפת אשקלון, מחוז הדרום, 7757320, ישראל",
+   "address": {
+    "amenity": "מדיק פארם אילונה",
+    "house_number": "20",
+    "road": "שדרות הפרחים",
+    "quarter": "רובע ח'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757320",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7868578",
+    "31.7869578",
+    "34.6516988",
+    "34.6517988"
+   ]
+  },
+  {
+   "place_id": 48067054,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 2026362290,
+   "lat": "31.7868264",
+   "lon": "34.6517187",
+   "category": "place",
+   "type": "house",
+   "place_rank": 30,
+   "importance": 6.702143892571935e-05,
+   "addresstype": "place",
+   "name": "",
+   "display_name": "20, שדרות הפרחים, רובע ח', אשדוד, נפת אשקלון, מחוז הדרום, 7757320, ישראל",
+   "address": {
+    "house_number": "20",
+    "road": "שדרות הפרחים",
+    "quarter": "רובע ח'",
+    "town": "אשדוד",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7757320",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7867764",
+    "31.7868764",
+    "34.6516687",
+    "34.6517687"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&countrycodes=il&format=jsonv2&limit=5&street=4+%D7%94%D7%A0%D7%A9%D7%99%D7%90": [
+  {
+   "place_id": 48064032,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 148568788,
+   "lat": "31.6720588",
+   "lon": "34.5622576",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05340113908598455,
+   "addresstype": "tertiary",
+   "name": "הנשיא",
+   "display_name": "הנשיא, אשכולי פז, אשקלון, נפת אשקלון, מחוז הדרום, 7875809, ישראל",
+   "address": {
+    "road": "הנשיא",
+    "neighbourhood": "אשכולי פז",
+    "town": "אשקלון",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7875809",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.6702552",
+    "31.6735206",
+    "34.5622495",
+    "34.5633811"
+   ]
+  },
+  {
+   "place_id": 48339626,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 208558169,
+   "lat": "31.6731094",
+   "lon": "34.5669804",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05340113908598455,
+   "addresstype": "tertiary",
+   "name": "הנשיא",
+   "display_name": "הנשיא, אפרידר, אשקלון, נפת אשקלון, מחוז הדרום, 7875809, ישראל",
+   "address": {
+    "road": "הנשיא",
+    "neighbourhood": "אפרידר",
+    "town": "אשקלון",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7875809",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.6730483",
+    "31.6737610",
+    "34.5652983",
+    "34.5685154"
+   ]
+  },
+  {
+   "place_id": 48380556,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1378616049,
+   "lat": "31.6740641",
+   "lon": "34.5689995",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05340113908598455,
+   "addresstype": "tertiary",
+   "name": "הנשיא",
+   "display_name": "הנשיא, אפרידר, אשקלון, נפת אשקלון, מחוז הדרום, 7861833, ישראל",
+   "address": {
+    "road": "הנשיא",
+    "neighbourhood": "אפרידר",
+    "town": "אשקלון",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7861833",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.6737610",
+    "31.6744326",
+    "34.5685154",
+    "34.5694398"
+   ]
+  },
+  {
+   "place_id": 48395798,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 34071270,
+   "lat": "31.6639593",
+   "lon": "34.5624411",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05340113908598455,
+   "addresstype": "tertiary",
+   "name": "הנשיא",
+   "display_name": "הנשיא, רמת בן גוריון / שמשון, אשקלון, נפת אשקלון, מחוז הדרום, 7875809, ישראל",
+   "address": {
+    "road": "הנשיא",
+    "neighbourhood": "רמת בן גוריון / שמשון",
+    "town": "אשקלון",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "7875809",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.6638349",
+    "31.6640837",
+    "34.5624338",
+    "34.5624483"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%91%D7%99%D7%AA+%D7%97%D7%9C%D7%A7%D7%99%D7%94&countrycodes=il&format=jsonv2&limit=5&street=%D7%A8%D7%97%D7%95%D7%91+%D7%94%D7%AA%D7%9E%D7%A8": [],
+ "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%92%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=42+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%92%D7%AA": [
+  {
+   "place_id": 47574189,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 977918830,
+   "lat": "31.6085881",
+   "lon": "34.7560282",
+   "category": "highway",
+   "type": "tertiary",
+   "place_rank": 26,
+   "importance": 0.05338909056229492,
+   "addresstype": "tertiary",
+   "name": "שדרות גת",
+   "display_name": "שדרות גת, צה\"ל, קרית גת, נפת אשקלון, מחוז הדרום, 8202280, ישראל",
+   "address": {
+    "road": "שדרות גת",
+    "neighbourhood": "צה\"ל",
+    "town": "קרית גת",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "8202280",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.6085688",
+    "31.6086140",
+    "34.7552941",
+    "34.7567622"
+   ]
+  },
+  {
+   "place_id": 47750154,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 978039834,
+   "lat": "31.6158843",
+   "lon": "34.7718036",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.05338909056229492,
+   "addresstype": "residential",
+   "name": "שדרות גת",
+   "display_name": "שדרות גת, בני ישראל, כרמי גת, קרית גת, נפת אשקלון, מחוז הדרום, 8202280, ישראל",
+   "address": {
+    "road": "שדרות גת",
+    "neighbourhood": "בני ישראל",
+    "suburb": "כרמי גת",
+    "town": "קרית גת",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "8202280",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.6157384",
+    "31.6160302",
+    "34.7717553",
+    "34.7718515"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%9E%D7%9C%D7%90%D7%9B%D7%99&countrycodes=il&format=jsonv2&limit=5&street=40+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D": [],
+ "addressdetails=1&city=%D7%A7%D7%A8%D7%99%D7%99%D7%AA+%D7%9E%D7%9C%D7%90%D7%9B%D7%99&countrycodes=il&format=jsonv2&limit=5&street=9+%D7%A2%D7%95%D7%9E%D7%A8": [],
+ "addressdetails=1&city=%D7%A9%D7%93%D7%A8%D7%95%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=7+%D7%94%D7%94%D7%A1%D7%AA%D7%93%D7%A8%D7%95%D7%AA": [
+  {
+   "place_id": 47551492,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 56238490,
+   "lat": "31.5248506",
+   "lon": "34.5917563",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053403255512321626,
+   "addresstype": "residential",
+   "name": "ההסתדרות",
+   "display_name": "ההסתדרות, נאות הנשיא, אזור תעשייה, שדרות, נפת אשקלון, מחוז הדרום, 8720178, ישראל",
+   "address": {
+    "road": "ההסתדרות",
+    "neighbourhood": "נאות הנשיא",
+    "suburb": "אזור תעשייה",
+    "town": "שדרות",
+    "state_district": "נפת אשקלון",
+    "state": "מחוז הדרום",
+    "ISO3166-2-lvl4": "IL-D",
+    "postcode": "8720178",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.5243768",
+    "31.5254344",
+    "34.5914571",
+    "34.5922089"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%91%D7%99%D7%AA%D7%A8+%D7%A2%D7%9C%D7%99%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=1+%D7%A9%D7%93%D7%A8%D7%95%D7%AA+%D7%A0%D7%94%D7%A8+%D7%94%D7%99%D7%A8%D7%93%D7%9F": [],
+ "addressdetails=1&city=%D7%91%D7%99%D7%AA%D7%A8+%D7%A2%D7%9C%D7%99%D7%AA&countrycodes=il&format=jsonv2&limit=5&street=18+%D7%91%D7%A0%D7%99%D7%9F+%D7%93%D7%95%D7%93": [],
+ "addressdetails=1&city=%D7%91%D7%99%D7%AA+%D7%A9%D7%9E%D7%A9&countrycodes=il&format=jsonv2&limit=5&street=21+%D7%A8%D7%95%D7%A2%D7%99+%D7%A7%D7%9C%D7%99%D7%99%D7%9F": [],
+ "addressdetails=1&city=%D7%91%D7%99%D7%AA+%D7%A9%D7%9E%D7%A9&countrycodes=il&format=jsonv2&limit=5&street=6+%D7%99%D7%92%D7%90%D7%9C+%D7%90%D7%9C%D7%95%D7%9F": [
+  {
+   "place_id": 48269921,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 881529954,
+   "lat": "31.7545232",
+   "lon": "34.9934341",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.05339133516441592,
+   "addresstype": "secondary",
+   "name": "שדרות יגאל אלון",
+   "display_name": "שדרות יגאל אלון, בית שמש, נפת ירושלים, מחוז ירושלים, 9901312, ישראל",
+   "address": {
+    "road": "שדרות יגאל אלון",
+    "town": "בית שמש",
+    "county": "בית שמש",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9901312",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7533547",
+    "31.7556776",
+    "34.9905256",
+    "34.9962896"
+   ]
+  },
+  {
+   "place_id": 47902640,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 160566024,
+   "lat": "31.7532282",
+   "lon": "34.9983037",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.05339133516441592,
+   "addresstype": "secondary",
+   "name": "שדרות יגאל אלון",
+   "display_name": "שדרות יגאל אלון, איזור תעשיה צפוני, קנה בושם, בית שמש, נפת ירושלים, מחוז ירושלים, 9901312, ישראל",
+   "address": {
+    "road": "שדרות יגאל אלון",
+    "industrial": "איזור תעשיה צפוני",
+    "quarter": "קנה בושם",
+    "town": "בית שמש",
+    "county": "בית שמש",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9901312",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7523876",
+    "31.7535215",
+    "34.9969454",
+    "34.9994480"
+   ]
+  },
+  {
+   "place_id": 47884210,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 688684925,
+   "lat": "31.7559743",
+   "lon": "34.9841054",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.05339133516441592,
+   "addresstype": "secondary",
+   "name": "שדרות יגאל אלון",
+   "display_name": "שדרות יגאל אלון, הרובע, בית שמש, נפת ירושלים, מחוז ירושלים, 9901312, ישראל",
+   "address": {
+    "road": "שדרות יגאל אלון",
+    "neighbourhood": "הרובע",
+    "town": "בית שמש",
+    "county": "בית שמש",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9901312",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7557903",
+    "31.7563941",
+    "34.9832983",
+    "34.9848040"
+   ]
+  },
+  {
+   "place_id": 48079796,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 881529951,
+   "lat": "31.7533502",
+   "lon": "34.9968605",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.05339133516441592,
+   "addresstype": "secondary",
+   "name": "שדרות יגאל אלון",
+   "display_name": "שדרות יגאל אלון, איזור תעשיה צפוני, בית שמש, נפת ירושלים, מחוז ירושלים, 9901312, ישראל",
+   "address": {
+    "road": "שדרות יגאל אלון",
+    "industrial": "איזור תעשיה צפוני",
+    "town": "בית שמש",
+    "county": "בית שמש",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9901312",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7532696",
+    "31.7534185",
+    "34.9967875",
+    "34.9969454"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&countrycodes=il&format=jsonv2&limit=5&street=3+%D7%99%D7%A2%D7%A7%D7%91+%D7%90%D7%9C%D7%99%D7%90%D7%91": [
+  {
+   "place_id": 47711865,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1177337913,
+   "lat": "31.7938317",
+   "lon": "35.1879001",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.05341538796063169,
+   "addresstype": "residential",
+   "name": "יעקב אליאב",
+   "display_name": "יעקב אליאב, גבעת שאול, ירושלים | القدس, נפת ירושלים, מחוז ירושלים, 9546522, ישראל",
+   "address": {
+    "road": "יעקב אליאב",
+    "suburb": "גבעת שאול",
+    "city": "ירושלים | القدس",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9546522",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7935641",
+    "31.7941134",
+    "35.1876783",
+    "35.1881374"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D&countrycodes=il&format=jsonv2&limit=5&street=255+%D7%92%D7%95%D7%9C%D7%93%D7%94+%D7%9E%D7%90%D7%99%D7%A8": [
+  {
+   "place_id": 48131137,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 7194863877,
+   "lat": "31.8178328",
+   "lon": "35.1944519",
+   "category": "amenity",
+   "type": "cafe",
+   "place_rank": 30,
+   "importance": 8.205462729834467e-05,
+   "addresstype": "amenity",
+   "name": "קפה קפה",
+   "display_name": "קפה קפה, 255, שדרות גולדה מאיר, רמות, ירושלים | القدس, נפת ירושלים, מחוז ירושלים, 9773053, ישראל",
+   "address": {
+    "amenity": "קפה קפה",
+    "house_number": "255",
+    "road": "שדרות גולדה מאיר",
+    "suburb": "רמות",
+    "city": "ירושלים | القدس",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9773053",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.8177828",
+    "31.8178828",
+    "35.1944019",
+    "35.1945019"
+   ]
+  },
+  {
+   "place_id": 48132287,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 113814715,
+   "lat": "31.8115374",
+   "lon": "35.2029848",
+   "category": "highway",
+   "type": "primary",
+   "place_rank": 26,
+   "importance": 0.05341538796063169,
+   "addresstype": "primary",
+   "name": "גולדה מאיר",
+   "display_name": "גולדה מאיר, רמות א', ירושלים | القدس, נפת ירושלים, מחוז ירושלים, 9754901, ישראל",
+   "address": {
+    "road": "גולדה מאיר",
+    "suburb": "רמות א'",
+    "city": "ירושלים | القدس",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9754901",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.8100065",
+    "31.8124220",
+    "35.2014126",
+    "35.2039357"
+   ]
+  },
+  {
+   "place_id": 47996483,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 1183725408,
+   "lat": "31.8024947",
+   "lon": "35.2044730",
+   "category": "highway",
+   "type": "primary",
+   "place_rank": 26,
+   "importance": 0.05341538796063169,
+   "addresstype": "primary",
+   "name": "גולדה מאיר",
+   "display_name": "גולדה מאיר, קריית צאנז, רמות ב', ירושלים | القدس, נפת ירושלים, מחוז ירושלים, 9754901, ישראל",
+   "address": {
+    "road": "גולדה מאיר",
+    "neighbourhood": "קריית צאנז",
+    "suburb": "רמות ב'",
+    "city": "ירושלים | القدس",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9754901",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.8020314",
+    "31.8030098",
+    "35.2039612",
+    "35.2050326"
+   ]
+  },
+  {
+   "place_id": 47964499,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 829713085,
+   "lat": "31.7997972",
+   "lon": "35.2123494",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.05341538796063169,
+   "addresstype": "secondary",
+   "name": "גולדה מאיר",
+   "display_name": "גולדה מאיר, קריית צאנז, סנהדריה מורחבת, ירושלים | القدس, נפת ירושלים, מחוז ירושלים, 9777603, ישראל",
+   "address": {
+    "road": "גולדה מאיר",
+    "neighbourhood": "קריית צאנז",
+    "suburb": "סנהדריה מורחבת",
+    "city": "ירושלים | القدس",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9777603",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7996633",
+    "31.7999882",
+    "35.2114012",
+    "35.2132887"
+   ]
+  },
+  {
+   "place_id": 47965099,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 926256423,
+   "lat": "31.7999317",
+   "lon": "35.2092726",
+   "category": "highway",
+   "type": "secondary",
+   "place_rank": 26,
+   "importance": 0.05341538796063169,
+   "addresstype": "secondary",
+   "name": "גולדה מאיר",
+   "display_name": "גולדה מאיר, קריית צאנז, תל ארזה, ירושלים | القدس, נפת ירושלים, מחוז ירושלים, 9777603, ישראל",
+   "address": {
+    "road": "גולדה מאיר",
+    "neighbourhood": "קריית צאנז",
+    "suburb": "תל ארזה",
+    "city": "ירושלים | القدس",
+    "state_district": "נפת ירושלים",
+    "state": "מחוז ירושלים",
+    "ISO3166-2-lvl4": "IL-JM",
+    "postcode": "9777603",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "31.7998834",
+    "31.7999817",
+    "35.2090941",
+    "35.2094515"
+   ]
+  }
+ ],
+ "addressdetails=1&city=%D7%A0%D7%AA%D7%A0%D7%99%D7%94&countrycodes=il&format=jsonv2&limit=5&street=6+%D7%94%D7%97%D7%99%D7%A0%D7%95%D7%9A+%D7%94%D7%A2%D7%91%D7%A8%D7%99": [
+  {
+   "place_id": 210930379,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 27147186,
+   "lat": "32.3079457",
+   "lon": "34.8776671",
+   "category": "highway",
+   "type": "residential",
+   "place_rank": 26,
+   "importance": 0.053400989547569964,
+   "addresstype": "residential",
+   "name": "החינוך העברי",
+   "display_name": "החינוך העברי, משכנות זבולון, נתניה, נפת השרון, מחוז המרכז, 4250609, ישראל",
+   "address": {
+    "road": "החינוך העברי",
+    "neighbourhood": "משכנות זבולון",
+    "suburb": "משכנות זבולון",
+    "town": "נתניה",
+    "state_district": "נפת השרון",
+    "state": "מחוז המרכז",
+    "ISO3166-2-lvl4": "IL-M",
+    "postcode": "4250609",
+    "country": "ישראל",
+    "country_code": "il"
+   },
+   "boundingbox": [
+    "32.3069879",
+    "32.3089061",
+    "34.8775702",
+    "34.8777471"
+   ]
+  }
+ ]
+}
