@@ -100,7 +100,8 @@
     "cta_text": "",
     "install_title": "",
     "install_text": "",
-    "similar_suffix": ""
+    "similar_suffix": "",
+    "not_anash": ""
   },
   "empty": {
     "none": "",
@@ -115,7 +116,8 @@
     "all_food": "",
     "all_types": "",
     "all_kashrut": "",
-    "all_kinds": ""
+    "all_kinds": "",
+    "not_only_anash": ""
   },
   "distance": {
     "km": "",
@@ -140,7 +142,12 @@
     "src_google": "",
     "src_stale": "",
     "src_verify": "",
-    "doubt": ""
+    "doubt": "",
+    "src_site": "",
+    "src_site_link": "",
+    "src_site_link_aria": "",
+    "hours_site": "",
+    "hours_site_checked": ""
   },
   "share": {
     "kashrut": "",
@@ -177,7 +184,11 @@
     "town_all": "",
     "sort": "",
     "sort_dist": "",
-    "sort_name": ""
+    "sort_name": "",
+    "source": "",
+    "only_anash": "",
+    "not_anash_one": "",
+    "not_anash_n": ""
   },
   "kashrut_groups": {
     "chabad": "",
@@ -234,7 +245,8 @@
     "updated": "",
     "sources": "",
     "privacy": "",
-    "statement_link": ""
+    "statement_link": "",
+    "sources_except": ""
   },
   "hours": {
     "no_info": "",

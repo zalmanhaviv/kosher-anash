@@ -203,6 +203,7 @@ h3.sec-h{margin:0}
 .kbox .kt{font-size:var(--fs-sm);color:var(--sub);font-weight:var(--fw-med)}
 .kbox .kn{font-size:var(--fs-input);font-weight:var(--fw-med);line-height:1.35}
 .ksrc{font-size:var(--fs-xs);color:var(--sub);margin-top:var(--s1);line-height:1.45}
+.ksrc a{color:var(--brand);text-underline-offset:3px} /* the business's site, for a place not from the Anash list (S4-5) */
 .dl{margin-top:10px;padding:var(--pad-card);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-card)}
 .dl h4{margin:0 0 var(--s2);font-size:var(--fs-sm);color:var(--sub);font-weight:var(--fw-head)}
 .hrs{display:grid;grid-template-columns:auto 1fr;gap:6px var(--s4);font-size:var(--fs-base);font-variant-numeric:tabular-nums}
@@ -395,7 +396,7 @@ const IC = {
 };
 
 // ---------- state ----------
-const DEF = { open:false, hc:[], t:[], food:'', kind:'מסעדה', city:'', sort:'dist' };
+const DEF = { open:false, hc:[], t:[], food:'', kind:'מסעדה', city:'', sort:'dist', anash:false };
 const S = Object.assign({}, DEF, LS.get('kl3_f', {}), { q:'' });
 let ME = LS.get('kl3_me', null);
 if (ME && ME.src === 'gps') { ME = null; LS.set('kl3_me', null); } // GPS position is never kept on the device
@@ -456,6 +457,14 @@ const nPl = n => n === 1 ? 'מקום אחד' : n + ' מקומות';
 const hasHours = p => !!(p.g && p.g.periods && p.g.periods.length);
 const shabFood = p => p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת';
 const FRI_NOINFO = 'אין מידע על שעות בשישי';
+// p.src (data/schema.json, owner decision 5.12): a place that is not from the Anash booklet. A subtle label in the row's
+// secondary line and in the card – plain muted text, never more prominent than the name; the filter 'רק רשימת אנ״ש' hides
+// these places. The label is the app's own wording, not read from the data.
+const NOT_ANASH = 'לא מהרשימה של אנ״ש';
+const notAnash = p => !!p.src;
+// card: where the details come from, with the check date; the business's site opens in a new window (A11Y-25)
+const srcSite = p => `${NOT_ANASH}. הפרטים לפי ${p.src.url ? `<a href="${esc(p.src.url)}" target="_blank" rel="noopener" aria-label="אתר העסק (נפתח בחלון חדש)">אתר העסק</a>` : 'אתר העסק'}`
+  + (p.src.chk ? ', נבדק ב־' + esc(fmtDate(p.src.chk)) : '') + '.';
 // aka: ids of places merged into this one (data request P1-2), so old shared links and favourites still open it
 const byU = u => PLACES.find(p => p.u === u) || PLACES.find(p => Array.isArray(p.aka) && p.aka.includes(u));
 function migrateIds() { for (const k of ['kl3_fav', 'kl3_rec']) { const a = LS.get(k, []); const b = [...new Set(a.map(u => { const p = byU(u); return p ? p.u : u; }))]; if (b.join() !== a.join()) LS.set(k, b); } }
@@ -564,6 +573,7 @@ function results(o = {}) {
     // with no published hours at all is kept (never assumed closed) and goes after the Friday places (owner request 26.11)
     if (fri && !friRanges(p).length && !shabFood(p) && hasHours(p)) continue;
     if (S.hc.length && !S.hc.includes(p.hc)) continue;
+    if (S.anash && notAnash(p)) continue;
     if (S.t.length && !S.t.some(t => p.t.includes(t))) continue;
     if (S.food && p.f !== S.food) continue;
     let fz = 0; for (const m of tm) { fz = Math.max(fz, m.sc(p)); if (fz >= 9) break; } if (fz >= 9) continue;
@@ -598,7 +608,7 @@ function itemHTML({p, st, d}, short) {
     <span class="pinx b-${p.hc}">${ico(p)}<i aria-hidden="true">${HL[p.hc]}</i></span>
     <span class="bd">
       <span class="nm">${esc(p.n)}</span>
-      <span class="l2">${esc([p.f, [p.s, p.c].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>
+      <span class="l2">${esc([p.f, notAnash(p) && NOT_ANASH, [p.s, p.c].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>
       <span class="l3"><span class="kh k-${p.hc}">${esc(shortH(p))}</span>${p.t.length ? `<span style="color:var(--sub)">${esc(p.t.join('/'))}</span>` : ''}${st.t ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}</span>
       ${doubtful(p) ? `<span class="src">${DOUBT}</span>` : ''}
     </span>
@@ -616,7 +626,7 @@ function listHTML(slice) {
   return h;
 }
 function render() {
-  LS.set('kl3_f', { open:S.open, hc:S.hc, t:S.t, food:S.food, kind:S.kind, city:S.city, sort:S.sort });
+  LS.set('kl3_f', { open:S.open, hc:S.hc, t:S.t, food:S.food, kind:S.kind, city:S.city, sort:S.sort, anash:S.anash });
   // candle lighting arrived with "פתוח בשישי" on (the minute refresh): back to all places, focus stays on the chip row
   if (S.fri && inShabbat()) {
     S.fri = false; shown = 40;
@@ -634,7 +644,7 @@ function render() {
   $('cWhen').classList.toggle('on', !!S.when); $('cWhenT').textContent = S.when ? wl : 'מתי?';
   document.querySelectorAll('.chip[data-t]').forEach(b => { const on = S.t.includes(b.dataset.t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('.chip[data-f]').forEach(b => { const on = S.food === b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const nf = S.hc.length + (S.kind !== 'מסעדה') + !!S.city + (S.sort !== 'dist'); $('fN').textContent = nf; $('fN').classList.toggle('on', nf > 0);
+  const nf = S.hc.length + (S.kind !== 'מסעדה') + !!S.city + (S.sort !== 'dist') + !!S.anash; $('fN').textContent = nf; $('fN').classList.toggle('on', nf > 0);
   $('fBtn').setAttribute('aria-label', nf ? (nf === 1 ? 'סינון, מסנן אחד פעיל' : 'סינון, ' + nf + ' מסננים פעילים') : 'סינון'); // the badge number is read too (A11Y-17)
   if (sel != null) { detail(PLACES[sel], true); paint(); return; }
   // header (hidden while a card is open, so there is no empty heading: A11Y-07)
@@ -658,7 +668,7 @@ function render() {
   setBody(top + (slice.length ? listHTML(slice) : emptyHTML())
     + (rows.length > shown ? `<button class="more" id="more">עוד ${nPl(Math.min(40, rows.length - shown))}</button>` : '')
     + ((INST || (IOS && !STANDALONE)) ? '<button class="more" id="inst">הוספה למסך הבית</button>' : '')
-    + `<div class="foot">המאגר עודכן לאחרונה ב־${esc(fmtDate(DATA_UPDATED))}. המקומות והכשרויות מתוך מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה. יש לבדוק את תעודת הכשרות במקום. שעות, טלפונים ומיקומים: Google Maps ו-OpenStreetMap. כדאי לוודא שעות לפני שיוצאים. עדכונים: <a href="mailto:${MAIL}">${MAIL}</a><br>פרטיות: המיקום שלך משמש רק במכשיר, לחישוב המרחק. הוא לא נשלח ולא נשמר. אריחי המפה של האזור שבמסך נטענים מ-OpenFreeMap, והנתונים מ-GitHub. אין מעקב ואין פרסומות.<br><button type="button" class="lnk" id="a11yBtn">הצהרת נגישות</button></div>`);
+    + `<div class="foot">המאגר עודכן לאחרונה ב־${esc(fmtDate(DATA_UPDATED))}. המקומות והכשרויות מתוך מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה${PLACES.some(notAnash) ? ', חוץ ממקומות שמסומנים ״' + NOT_ANASH + '״ (לפי אתר העסק)' : ''}. יש לבדוק את תעודת הכשרות במקום. שעות, טלפונים ומיקומים: Google Maps ו-OpenStreetMap. כדאי לוודא שעות לפני שיוצאים. עדכונים: <a href="mailto:${MAIL}">${MAIL}</a><br>פרטיות: המיקום שלך משמש רק במכשיר, לחישוב המרחק. הוא לא נשלח ולא נשמר. אריחי המפה של האזור שבמסך נטענים מ-OpenFreeMap, והנתונים מ-GitHub. אין מעקב ואין פרסומות.<br><button type="button" class="lnk" id="a11yBtn">הצהרת נגישות</button></div>`);
   if ($('ctaGps')) $('ctaGps').onclick = gps;
   if ($('instY')) $('instY').onclick = doInstall;
   if ($('instN')) $('instN').onclick = () => { LS.set('kl3_instx', 1); render(); };
@@ -681,6 +691,7 @@ function emptyHTML() {
     S.food && [{ food: '' }, 'כל סוגי האוכל'],
     S.t.length && [{ t: [] }, 'כל הסוגים (בשרי, חלבי ופרווה)'],
     S.hc.length && [{ hc: [] }, 'כל הכשרויות'],
+    S.anash && [{ anash: false }, 'גם מקומות שלא מהרשימה של אנ״ש'],
     S.kind && [{ kind: '', food: '' }, 'כל סוגי המקומות (גם קייטרינג, אולמות ומלונות)'],
   ].filter(Boolean).map(([patch, label]) => ({ patch, label, n: probe(patch) })).filter(x => x.n > 0).slice(0, 3);
   WIDEN = opts;
@@ -740,6 +751,9 @@ function detail(p, keepScroll, quiet) {
   addRecent(p);
   const st = status(p), d = distOf(p), g = p.g || {}, now = T();
   const phone = g.phone || p.p;
+  // hours as published on the business's own site (p.src.hours): text only, shown when there are no Google hours, never
+  // used for 'open now' (S4-5)
+  const siteHrs = !(g.week && g.week.length === 7) && notAnash(p) && p.src.hours ? p.src.hours : '';
   const ll = LLof(p);
   const q = encodeURIComponent([p.n, p.s, p.c].filter(Boolean).join(' '));
   const waze = hasLoc(p) ? `https://waze.com/ul?ll=${ll.lat},${ll.lng}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
@@ -757,15 +771,15 @@ function detail(p, keepScroll, quiet) {
     <div class="hd"><h3 id="detT" tabindex="-1">${esc(p.n)}</h3><button class="fav" id="fav" aria-pressed="${isFav(p)}" aria-label="שמירה ברשימה שלי">${starSVG(isFav(p))}</button></div>
     <div class="addr">${p.s ? esc(p.s + ', ' + p.c) : esc(p.c) + ' · אין כתובת במאגר'}</div>
     ${exact(p) ? '' : `<div class="src">${hasLoc(p) ? 'המיקום במפה משוער (ברמת הרחוב).' : 'המיקום במפה משוער (לפי מרכז הישוב).'}</div>`}
-    <div class="row">${st.t ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}${distTxt(p, d) ? `<span>${esc(distTxt(p, d))}</span>` : ''}<span style="color:var(--sub)">${esc(p.f + (p.t.length ? ', ' + p.t.join('/') : ''))}</span>${phone ? '' : '<span>אין טלפון</span>'}</div>
+    <div class="row">${st.t && !(siteHrs && st.s === 'u') ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}${distTxt(p, d) ? `<span>${esc(distTxt(p, d))}</span>` : ''}<span style="color:var(--sub)">${esc(p.f + (p.t.length ? ', ' + p.t.join('/') : ''))}</span>${phone ? '' : '<span>אין טלפון</span>'}</div>
     <div class="acts${phone ? '' : ' two'}">
       <a class="pri" href="${waze}" target="_blank" rel="noopener" aria-label="ניווט (נפתח בחלון חדש)">${IC.nav}ניווט</a>
       <a href="${gmu}" target="_blank" rel="noopener" aria-label="גוגל מפות (נפתח בחלון חדש)">${IC.gm}גוגל מפות</a>
       <button type="button" id="share">${IC.share}שיתוף</button>
       ${phone ? `<a href="tel:${esc(phone.replace(/[^\d+]/g,''))}" aria-label="חיוג ${esc(phone)}">${IC.tel}<span>חיוג <small>${esc(phone)}</small></span></a>` : ''}
     </div>
-    <div class="kbox"><span class="ks b-${p.hc}" aria-hidden="true">${HL[p.hc]}</span><div><div class="kt">כשרות</div><div class="kn">${esc(p.h || HC[p.hc])}</div><div class="ksrc">לפי מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה</div></div></div>
-    <div class="dl"><h4>שעות פתיחה${hrs && dayHrs(today) ? ' · היום: <bdi>' + esc(dayHrs(today)) + '</bdi>' : ''}</h4>${hrs ? `<div class="hrs">${hrs}</div>` : p.fri ? `<div>פתוח בליל שישי (לפי המאגר), השעות לא ידועות</div>` : `<div style="color:var(--sub);font-weight:600">${NOINFO}</div>`}${doubtful(p) ? `<div class="src"><span class="stale">${DOUBT}</span></div>` : ''}${hrs || g.src === 'osm' ? srcLine(g) : ''}${fri}</div>
+    <div class="kbox"><span class="ks b-${p.hc}" aria-hidden="true">${HL[p.hc]}</span><div><div class="kt">כשרות</div><div class="kn">${esc(p.h || HC[p.hc])}</div><div class="ksrc">${notAnash(p) ? srcSite(p) : 'לפי מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה'}</div></div></div>
+    <div class="dl"><h4>שעות פתיחה${hrs && dayHrs(today) ? ' · היום: <bdi>' + esc(dayHrs(today)) + '</bdi>' : ''}</h4>${hrs ? `<div class="hrs">${hrs}</div>` : siteHrs ? `<div>${esc(siteHrs)}</div><div class="src">שעות לפי אתר העסק${p.src.chk ? ', נבדק ב־' + esc(fmtDate(p.src.chk)) : ''}. לא נכללות ב״פתוח עכשיו״. כדאי לוודא לפני שיוצאים.</div>` : p.fri ? `<div>פתוח בליל שישי (לפי המאגר), השעות לא ידועות</div>` : `<div style="color:var(--sub);font-weight:600">${NOINFO}</div>`}${doubtful(p) ? `<div class="src"><span class="stale">${DOUBT}</span></div>` : ''}${hrs || g.src === 'osm' ? srcLine(g) : ''}${fri}</div>
     <div class="report-slot" aria-hidden="true"></div>
     <p class="warn">יש לבדוק את תעודת הכשרות במקום העסק.</p>
   </div>`);
@@ -1045,11 +1059,13 @@ function filters() {
   const foods = [...new Set(PLACES.filter(p => p.k === 'מסעדה').map(p => p.f))].sort((a,b)=>a.localeCompare(b,'he'));
   const cities = Object.keys(CITY).filter(c => PLACES.some(p => p.c === c)).sort((a,b)=>a.localeCompare(b,'he'));
   const o = (on, attr, label) => `<button class="opt${on?' on':''}" ${attr} aria-pressed="${on}">${label}</button>`; // state for screen readers (A11Y-02)
+  const nAnash = PLACES.filter(notAnash).length; // the option is offered only when the data has such places (no dead option)
   openDlg(`<h3>סינון</h3>
     <div class="fg"><h4>כשרות</h4><div class="opts">${Object.entries(HC).map(([k,v]) => o(S.hc.includes(k), `data-hc="${k}"`, `<span class="d" style="background:${HCOL[k]}"></span>${v}`)).join('')}</div></div>
     <div class="fg"><h4>מה מחפשים</h4><div class="opts">${KINDS.map(([k,v]) => o(S.kind===k, `data-kind="${k}"`, v)).join('')}</div></div>
     ${S.kind === 'מסעדה' ? `<div class="fg"><h4>סוג אוכל</h4><div class="opts">${o(!S.food,'data-food=""','הכל')}${foods.map(f => o(S.food===f, `data-food="${esc(f)}"`, esc(FOODL[f] || f))).join('')}</div></div>` : ''}
     <div class="fg"><h4 id="fCityL">ישוב</h4><select class="sel" id="fCity" aria-labelledby="fCityL"><option value="">כל הארץ</option>${cities.map(c => `<option${S.city===c?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    ${nAnash || S.anash ? `<div class="fg"><h4>מקור</h4><div class="opts">${o(!!S.anash, 'data-anash="1"', 'רק רשימת אנ״ש')}</div><div class="src">${nAnash === 1 ? 'מקום אחד אינו מהרשימה של אנ״ש ומסומן כך.' : nAnash + ' מקומות אינם מהרשימה של אנ״ש ומסומנים כך.'}</div></div>` : ''}
     <div class="fg"><h4>מיון</h4><div class="opts">${o(S.sort==='dist','data-sort="dist"','לפי מרחק')}${o(S.sort==='name','data-sort="name"','לפי שם')}</div></div>
     <div class="dbar"><button class="btn ghost" id="fClr">ניקוי</button><button class="btn pri" id="fOk">הצגת ${rows.length} מקומות</button></div>`);
   $('dlg').onclick = e => {
@@ -1058,6 +1074,7 @@ function filters() {
     else if (b.dataset.kind) { S.kind = b.dataset.kind; if (S.kind !== 'מסעדה') S.food = ''; }
     else if (b.dataset.food != null) S.food = b.dataset.food;
     else if (b.dataset.sort) S.sort = b.dataset.sort;
+    else if (b.dataset.anash) S.anash = !S.anash;
     else if (b.id === 'fClr') clearAll();
     else if (b.id === 'fOk') { closeDlg(); return; }
     else return;
@@ -1249,16 +1266,26 @@ const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const PH = /^\+?[0-9][0-9 -]{6,18}[0-9]$/;
 const okPeriod = x => Array.isArray(x) && x.length === 6 && isInt(x[0],0,6) && isInt(x[1],0,23) && isInt(x[2],0,59) && isInt(x[3],0,6) && isInt(x[4],0,24) && isInt(x[5],0,59);
+const okLoc = l => isObj(l) && isNum(l.lat) && isNum(l.lng) && l.lat >= 29.3 && l.lat <= 33.5 && l.lng >= 34.2 && l.lng <= 35.95;
+// g without loc (S4-5, data request: remove only a wrong location and keep Google's phone and hours): the place is shown
+// at its town centre like a place with no g (hasLoc/LLof). Then prec may be left out (a leftover one is harmless: exact()
+// needs a location) and src:'osm' is refused (it describes the location). With loc everything is checked as before.
 const okG = g => isObj(g)
-  && isObj(g.loc) && isNum(g.loc.lat) && isNum(g.loc.lng) && g.loc.lat >= 29.3 && g.loc.lat <= 33.5 && g.loc.lng >= 34.2 && g.loc.lng <= 35.95
-  && PREC_OK.includes(g.prec)
+  && (g.loc === undefined ? (g.prec === undefined || PREC_OK.includes(g.prec)) && g.src === undefined
+    : okLoc(g.loc) && PREC_OK.includes(g.prec) && (g.src === undefined || g.src === 'osm'))
   && isStr(g.chk) && /^20\d\d-(0[1-9]|1[0-2])$/.test(g.chk)
-  && (g.src === undefined || g.src === 'osm')
   && (g.phone === undefined || (isStr(g.phone) && PH.test(g.phone)))
   && (g.periods === undefined || (Array.isArray(g.periods) && g.periods.every(okPeriod)))
   && (g.week === undefined || (Array.isArray(g.week) && g.week.length === 7 && g.week.every(isStr)))
   && (g.closed === undefined || CLOSED_OK.includes(g.closed))
   && (g.q === undefined || (Array.isArray(g.q) && g.q.every(isStr)));
+// p.src (S4-5): only the fields the UI reads are checked – url (a link: https only, no quote/bracket characters), chk
+// (a day) and hours (text). list/note are not read (the label is the app's own wording), so a new list name or a new
+// optional field never rejects the whole update.
+const okSrc = s => isObj(s)
+  && (s.url === undefined || (isStr(s.url) && /^https:\/\/[^\s<>"'`]+$/.test(s.url)))
+  && (s.chk === undefined || (isStr(s.chk) && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s.chk)))
+  && (s.hours === undefined || isStr(s.hours));
 const okPlace = p => isObj(p)
   && isStr(p.u) && /^[0-9a-f]{7,8}$/.test(p.u)
   && isStr(p.n) && p.n !== '' && isStr(p.s) && isStr(p.c) && p.c !== '' && isStr(p.h) && p.h !== ''
@@ -1268,7 +1295,8 @@ const okPlace = p => isObj(p)
   && (p.p === '' || (isStr(p.p) && PH.test(p.p)))
   && typeof p.fri === 'boolean'
   && (p.aka === undefined || (Array.isArray(p.aka) && p.aka.every(x => isStr(x) && /^[0-9a-f]{7,8}$/.test(x))))
-  && (p.g === undefined || okG(p.g));
+  && (p.g === undefined || okG(p.g))
+  && (p.src === undefined || okSrc(p.src));
 const okSet = a => Array.isArray(a) && a.length >= 100 && a.every(okPlace) && new Set(a.map(p => p.u)).size === a.length
   && !a.some(p => (p.aka || []).some(x => a.some(q => q.u === x))); // an alias never points at a live id
 const okCities = c => isObj(c) && Object.keys(c).length >= 1 && Object.entries(c).every(([k, v]) => k !== '' && Array.isArray(v) && v.length === 2 && isNum(v[0]) && isNum(v[1]) && v[0] >= 29.3 && v[0] <= 33.5 && v[1] >= 34.2 && v[1] <= 35.95);
