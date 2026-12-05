@@ -7,7 +7,12 @@ const rad = x => x * Math.PI / 180;
 const hhmm = m => String(Math.floor(m/60)%24).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
 // sunset at sea level by the NOAA solar calculator (Meeus; the algorithm Hebcal and KosherJava use), computed
 // on the device with no external service; evaluated again at the sunset instant for accuracy.
-// candles(): Chabad custom, 18 min before sunset, Jerusalem 40; seconds are dropped (never later than the minute).
+// candles(): minutes before sunset per town as published by chabad.org (local custom; checked 5.12.2026,
+// DECISIONS 5.12). Towns not on chabad.org use the nearest town there (קריית שמואל→חיפה, ספסופה→מירון,
+// ניר עציון→עתלית, יצהר→איתמר, שער בנימין→כוכב יעקב, all 30). A town not in the table: 30, chabad.org's usual
+// figure in Israel. Seconds are dropped (never later than the minute).
+const CANDLE_MIN = { 'דלתון': 30, 'חיפה': 30, 'חריש': 30, 'טבריה': 30, 'כרמיאל': 30, 'מגדל העמק': 30, 'מירון': 30, 'נוף הגליל': 30, 'עפולה': 30, 'נהריה': 30, 'צפת': 30, 'קריית אתא': 30, 'קריית ביאליק': 30, 'קריית ים': 30, 'קריית מוצקין': 30, 'אור יהודה': 30, 'אלעד': 30, 'באר יעקב': 30, 'בני ברק': 22, 'בת ים': 30, 'גבעת שמואל': 30, 'הרצליה': 30, 'חולון': 30, 'כפר חב"ד': 30, 'לוד': 30, 'מודיעין עלית קריית ספר': 30, 'נתניה': 30, 'עמנואל': 30, 'פתח תקווה': 40, 'ראש העין': 30, 'ראשון לציון': 30, 'רחובות': 18, 'רעננה': 20, 'אופקים': 30, 'אשדוד': 22, 'אשקלון': 30, 'באר שבע': 20, 'בית חלקיה': 30, 'נתיבות': 30, 'ערד': 30, 'קריית גת': 20, 'קריית מלאכי': 30, 'שדרות': 30, 'ביתר עלית': 40, 'בית שמש': 40, 'ירושלים': 40, 'מעלה אדומים': 30, 'אור הגנוז': 30, 'קריית עקרון': 30, 'מודיעין': 30, 'נס ציונה': 30, 'חפץ חיים': 30, 'תל אביב': 22, 'ניר עציון': 30, 'יצהר': 30, 'ספסופה': 30, 'שער בנימין': 30, 'קריית שמואל': 30 };
+const candleMinutes = city => CANDLE_MIN[city] ?? CANDLE_MIN[String(city).replace(/״/g, '"')] ?? 30;
 function sunset(ll, day) {
   const y = day.getFullYear(), mo = day.getMonth(), d = day.getDate(), s = x => Math.sin(rad(x)), co = x => Math.cos(rad(x));
   let t = 1080;                                   // minutes after 00:00 UTC, first guess
@@ -25,7 +30,7 @@ function sunset(ll, day) {
   }
   return new Date(Date.UTC(y, mo, d) + t * 60000);
 }
-function candles(city, ll, day) { const ss = sunset(ll, day); const min = city === 'ירושלים' ? 40 : 18; const c = IL(new Date(ss.getTime() - min*60000)); return hhmm(c.getHours()*60 + c.getMinutes()); }
+function candles(city, ll, day) { const ss = sunset(ll, day); const min = candleMinutes(city); const c = IL(new Date(ss.getTime() - min*60000)); return hhmm(c.getHours()*60 + c.getMinutes()); }
 const NOINFO = 'אין מידע על שעות הפעילות';
 const WEEK = 7 * 1440;
 // published periods -> merged opening intervals in week-minutes (0 = Sunday 00:00), sorted.

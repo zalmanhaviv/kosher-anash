@@ -1355,13 +1355,13 @@ describe('stage 3 QA', () => {
 });
 
 // S4-1: "פתוח בשישי" is not offered from candle lighting on Friday until Motzei Shabbat (the app is not used on Shabbat).
-// Friday 4.12.2026: candle lighting in Safed 16:13 (18 min), the earliest town is Jerusalem 15:54 (40 min).
+// Friday 4.12.2026: candle lighting in Safed 16:01 (30 min, chabad.org), the earliest town is Jerusalem 15:54 (40 min).
 describe('S4-1 Shabbat: no "פתוח בשישי" after candle lighting', () => {
   const at = (h, m, d = 4) => il(2026, 12, d, h, m);
   const SAFED = { kl3_f: JSON.stringify({ open: false, hc: [], t: [], food: '', kind: 'מסעדה', city: 'צפת', sort: 'dist' }) };
   const safedCandles = L.candles('צפת', cityLL('צפת'), new Date(2026, 11, 4));
   test('the frozen dates are what the tests assume', () => {
-    assert.equal(safedCandles, '16:13');
+    assert.equal(safedCandles, '16:01');
     assert.equal(L.candles('ירושלים', cityLL('ירושלים'), new Date(2026, 11, 4)), '15:54');
     const earliest = Object.keys(CITIES).map(c => L.candles(c, cityLL(c), new Date(2026, 11, 4))).sort()[0];
     assert.equal(earliest, '15:54');
@@ -1370,7 +1370,7 @@ describe('S4-1 Shabbat: no "פתוח בשישי" after candle lighting', () => {
     const r = await go('/', { viewport: PHONE, mobile: true, time: at(15, 50), ls: SAFED });
     const { page } = r;
     assert.ok(await page.isVisible('#cFri'));
-    assert.match(await page.textContent('#sbody .shab'), /הדלקת נרות בצפת היום: 16:13/);
+    assert.match(await page.textContent('#sbody .shab'), /הדלקת נרות בצפת היום: 16:01/);
     await page.click('#cFri'); await page.waitForFunction(() => document.getElementById('sTitle').textContent === 'פתוח בשישי');
     await done(r);
   });
@@ -1387,7 +1387,7 @@ describe('S4-1 Shabbat: no "פתוח בשישי" after candle lighting', () => {
     await done(r2);
     const r3 = await go('/?p=' + p.u, { viewport: PHONE, mobile: true, time: at(15, 50), ls: SAFED });
     await r3.page.waitForSelector('.det');
-    assert.match(await r3.page.textContent('.det'), /הדלקת נרות בצפת ביום שישי: 16:13/);
+    assert.match(await r3.page.textContent('.det'), /הדלקת נרות בצפת ביום שישי: 16:01/);
     await done(r3);
   });
   test('no location: the earliest candle lighting of any town (Jerusalem 15:54) decides', async () => {
@@ -1399,14 +1399,14 @@ describe('S4-1 Shabbat: no "פתוח בשישי" after candle lighting', () => {
     await done(r2);
   });
   test('"פתוח בשישי" on when candle lighting arrives: turned off gracefully (all places, message, focus on the chip row)', async () => {
-    const r = await go('/', { viewport: DESK, time: at(16, 11), clockInstall: true, ls: SAFED });
+    const r = await go('/', { viewport: DESK, time: at(15, 59), clockInstall: true, ls: SAFED });
     const { page } = r;
     await page.focus('#cFri'); await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.getElementById('sTitle').textContent === 'פתוח בשישי');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'cFri');
-    await page.clock.runFor(61000); // 16:12, still Friday
+    await page.clock.runFor(61000); // 16:00, still Friday
     assert.equal(await title(page), 'פתוח בשישי');
-    await page.clock.runFor(61000); // 16:13, candle lighting in Safed
+    await page.clock.runFor(61000); // 16:01, candle lighting in Safed
     await page.waitForFunction(() => document.getElementById('cFri').hidden);
     assert.equal(await title(page), 'צפת והסביבה');
     assert.equal(await page.getAttribute('#cFri', 'aria-pressed'), 'false');

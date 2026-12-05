@@ -74,13 +74,13 @@ test('Israel time is used whatever the device time zone', () => {
   assert.equal(summer.getHours(), 12);
 });
 
-test('candle lighting: Chabad custom, Jerusalem 40 minutes, others 18', () => {
+test('candle lighting: minutes per town as chabad.org (Jerusalem 40, Tel Aviv 22, Safed 30)', () => {
   const day = new Date(2026, 10, 27);
   const jlm = candles('ירושלים', { lat: 31.778, lng: 35.235 }, day);
   const tlv = candles('תל אביב', { lat: 32.08, lng: 34.78 }, day);
   const toM = s => +s.slice(0, 2) * 60 + +s.slice(3);
-  assert.match(jlm, /^16:0\d$|^15:5\d$/); // published: about 16:00 (40 min)
-  assert.match(tlv, /^16:2\d$|^16:1\d$/); // published: about 16:20 (18 min)
+  assert.match(jlm, /^15:5\d$/);
+  assert.match(tlv, /^16:1\d$/);
   assert.ok(toM(tlv) - toM(jlm) >= 15);
 });
 
@@ -281,13 +281,14 @@ function refSunsetMin(lat, lng, y, mo, d) {
 }
 const CITY = { 'ירושלים': [31.778, 35.235], 'תל אביב': [32.08, 34.78], 'צפת': [32.965, 35.496], 'חיפה': [32.794, 34.989], 'אילת': [29.558, 34.952], 'כפר חב״ד': [31.988, 34.853] };
 const toM = s => +s.slice(0, 2) * 60 + +s.slice(3);
+const CHABAD_MIN = { 'ירושלים': 40, 'תל אביב': 22, 'צפת': 30, 'חיפה': 30, 'אילת': 30, 'כפר חב״ד': 30 };
 
-test('candle lighting within ±1 minute of the NOAA reference, all year, Jerusalem 40 / elsewhere 18', () => {
+test('candle lighting within ±1 minute of the NOAA reference, all year, minutes per town as chabad.org', () => {
   for (const [c, [lat, lng]] of Object.entries(CITY)) for (let n = 0; n < 730; n += 3) {
     const day = new Date(2026, 0, 1 + n);
     const ssUTC = refSunsetMin(lat, lng, day.getFullYear(), day.getMonth(), day.getDate());
     const il = IL(new Date(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) + ssUTC * 60000));
-    const want = il.getHours() * 60 + il.getMinutes() + il.getSeconds() / 60 - (c === 'ירושלים' ? 40 : 18);
+    const want = il.getHours() * 60 + il.getMinutes() + il.getSeconds() / 60 - CHABAD_MIN[c];
     const got = toM(candles(c, { lat, lng }, day));
     assert.ok(Math.abs(got - want) <= 1, `${c} ${day.toDateString()}: ${got} vs ${want.toFixed(2)}`);
   }
@@ -295,10 +296,10 @@ test('candle lighting within ±1 minute of the NOAA reference, all year, Jerusal
 
 test('candle lighting table: winter and summer (Israel time, DST), sea level', () => {
   const T = [ // date, city, expected (computed from the NOAA reference; ±1 minute)
-    ['2026-11-27', 'ירושלים', '15:55'], ['2026-11-27', 'תל אביב', '16:18'], ['2026-11-27', 'צפת', '16:13'],
-    ['2026-12-18', 'ירושלים', '15:57'], ['2026-12-18', 'חיפה', '16:18'], ['2026-12-18', 'אילת', '16:26'],
-    ['2027-03-19', 'ירושלים', '17:09'], ['2027-03-19', 'תל אביב', '17:33'],
-    ['2026-06-19', 'ירושלים', '19:07'], ['2026-06-19', 'תל אביב', '19:31'], ['2026-06-19', 'צפת', '19:31'], ['2026-06-19', 'אילת', '19:24'],
+    ['2026-11-27', 'ירושלים', '15:55'], ['2026-11-27', 'תל אביב', '16:14'], ['2026-11-27', 'צפת', '16:01'],
+    ['2026-12-18', 'ירושלים', '15:57'], ['2026-12-18', 'חיפה', '16:06'], ['2026-12-18', 'אילת', '16:14'],
+    ['2027-03-19', 'ירושלים', '17:09'], ['2027-03-19', 'תל אביב', '17:29'],
+    ['2026-06-19', 'ירושלים', '19:07'], ['2026-06-19', 'תל אביב', '19:27'], ['2026-06-19', 'צפת', '19:19'], ['2026-06-19', 'אילת', '19:12'],
   ];
   for (const [ds, c, want] of T) {
     const [y, m, d] = ds.split('-').map(Number);
@@ -309,7 +310,18 @@ test('candle lighting table: winter and summer (Israel time, DST), sea level', (
 
 test('candle lighting is never later than sunset minus the custom (seconds dropped)', () => {
   const day = new Date(2026, 5, 19), ll = { lat: CITY['תל אביב'][0], lng: CITY['תל אביב'][1] };
-  const ss = IL(sunset(ll, day)), exact = ss.getHours() * 60 + ss.getMinutes() + ss.getSeconds() / 60 - 18;
+  const ss = IL(sunset(ll, day)), exact = ss.getHours() * 60 + ss.getMinutes() + ss.getSeconds() / 60 - 22;
   const got = toM(candles('תל אביב', ll, day));
   assert.ok(got <= exact && exact - got < 1);
+});
+
+// chabad.org published candle lighting for Friday 11.12.2026 (read 5.12.2026), every town in the app (DECISIONS 5.12).
+test('candle lighting matches chabad.org for 11.12.2026 in every town (±1 minute)', () => {
+  const PUB = {"דלתון": "16:02", "חיפה": "16:04", "חריש": "16:05", "טבריה": "16:02", "כרמיאל": "16:03", "מגדל העמק": "16:04", "מירון": "16:02", "נוף הגליל": "16:03", "עפולה": "16:03", "נהריה": "16:03", "צפת": "16:02", "קריית אתא": "16:04", "קריית ביאליק": "16:04", "קריית ים": "16:04", "קריית מוצקין": "16:04", "אור יהודה": "16:07", "אלעד": "16:06", "באר יעקב": "16:07", "בני ברק": "16:15", "בת ים": "16:07", "גבעת שמואל": "16:07", "הרצליה": "16:06", "חולון": "16:07", "כפר חב\"ד": "16:07", "לוד": "16:07", "מודיעין עלית קריית ספר": "16:06", "נתניה": "16:06", "עמנואל": "16:05", "פתח תקווה": "15:56", "ראש העין": "16:06", "ראשון לציון": "16:07", "רחובות": "16:19", "רעננה": "16:16", "אופקים": "16:09", "אשדוד": "16:16", "אשקלון": "16:09", "באר שבע": "16:19", "בית חלקיה": "16:07", "נתיבות": "16:09", "ערד": "16:07", "קריית גת": "16:18", "קריית מלאכי": "16:08", "שדרות": "16:09", "ביתר עלית": "15:56", "בית שמש": "15:57", "ירושלים": "15:56", "מעלה אדומים": "16:05", "אור הגנוז": "16:02", "קריית עקרון": "16:07", "מודיעין": "16:06", "נס ציונה": "16:07", "חפץ חיים": "16:07", "תל אביב": "16:15", "ניר עציון": "16:05", "יצהר": "16:04", "ספסופה": "16:02", "שער בנימין": "16:05", "קריית שמואל": "16:04"};
+  const C = JSON.parse(readFileSync(new URL('../data/cities.json', import.meta.url), 'utf8'));
+  for (const [c, t] of Object.entries(PUB)) {
+    const [lat, lng] = C[c] || C[c.replace(/"/g, '״')];
+    const got = candles(c, { lat, lng }, new Date(2026, 11, 11));
+    assert.ok(Math.abs(toM(got) - toM(t)) <= 1, `${c}: ours ${got} vs chabad.org ${t}`);
+  }
 });
