@@ -242,13 +242,14 @@ h3.sec-h{margin:0}
 .maplibregl-canvas{position:absolute;left:0;top:0}
 .maplibregl-marker{position:absolute;top:0;left:0;will-change:transform}
 .maplibregl-ctrl-bottom-right{position:absolute;right:0;bottom:calc(var(--peek) + var(--s1));z-index:2}
-.attr{position:absolute;right:0;bottom:calc(var(--peek) + var(--s1));z-index:2;direction:ltr;font-size:var(--fs-xs);background:var(--attr-bg);padding:1px 6px;border-radius:var(--r-xs) 0 0 0;color:var(--ink)}.attr a{color:inherit}
+.attr{position:absolute;right:0;bottom:calc(var(--peek) + var(--s1));z-index:6;direction:ltr;font-size:var(--fs-xs);background:var(--attr-bg);padding:1px 6px;border-radius:var(--r-xs) 0 0 0;color:var(--ink)}.attr a{color:inherit}
 /* markers: a circle with the kashrut letter in full colour (never faded: contrast, A11Y-06). The status is a shape, not
    only a colour (A11Y-20): open = a filled dot, no information on hours = a hollow ring, closed = a smaller marker with no
    dot. Selected = larger pin. A legend on the map says so (.mlegend) */
 .mkw{cursor:pointer;position:relative;padding:var(--s2)}
 .mkw.top{z-index:5}
-/* town badge 'N מקומות ב<ישוב>': its name label above the nearby place markers, under a selected/hovered one */
+/* town badge 'N מקומות ב<ישוב>': its name label above the nearby place markers, under a selected/hovered one; the map
+   attribution (.attr, z-index 6) stays above every marker, so its licence links are never covered (QA3-3, S4-5) */
 .mkw.tw{z-index:4}
 .mkw.tw .mkl{padding:0 var(--s1);border-radius:var(--r-xs);background:var(--glass-float);text-shadow:none}
 /* marker of the list row under the mouse (desktop, hoverMk) */

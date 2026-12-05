@@ -1348,7 +1348,7 @@ describe('stage 3 QA', () => {
   // todo since S4-3 (data rev 5): 3 places in Bnei Brak now have no exact location, so the town badge label
 // "3 מקומות בבני ברק" (.mkw.tw .mkl) is drawn over the "OpenMapTiles" attribution link at 200%. App bug, not data:
 // REQUESTS.md (map-ux/design-system). Remove the todo when fixed.
-  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { skip: !vendorPresent() && 'needs the GL map', todo: 'S4-3: town badge label covers the attribution (REQUESTS.md)' }, async t => {
+  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { skip: !vendorPresent() && 'needs the GL map' }, async t => {
     const r = await go('/', { viewport: Z200, mobile: true, time: TUE, geo: BNEI_BRAK }); const { page } = r;
     try {
       if (await mapReady(page) !== 'gl') return t.skip('no GL');
