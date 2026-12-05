@@ -268,6 +268,11 @@ def check(places, cities, meta=None, rejects=None, reviewed=None):
         if p.get('c') and isinstance(cities, dict) and p['c'] not in cities:
             warnings.append(f"{tag}: city '{p['c']}' has no coordinates in cities.json (map position unknown)")
         g = p.get('g') or {}
+        # g without loc (S4-7; same rule as the app gate okG): prec optional, src not allowed
+        if p.get('g') is not None and 'loc' not in g and 'src' in g:
+            errors.append(f"{tag}: g has src but no loc – src describes the location, so it needs loc")
+        if 'loc' in g and 'prec' not in g:
+            errors.append(f"{tag}: g has loc but no prec")
         if g.get('src') == 'osm' and g.get('prec') not in ('house', 'street'):
             errors.append(f"{tag}: an OSM location must have prec 'house' or 'street'")
     # rejected Google matches

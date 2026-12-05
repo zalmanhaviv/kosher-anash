@@ -88,8 +88,12 @@
   },
   "g": {
    "type": "object",
-   "description": "Data added after the booklet. Without src it was collected by hand from Google Maps in the browser (no API). src:'osm' = location pre-computed from OpenStreetMap Nominatim (scripts/data/geocode.py).",
-   "required": ["loc", "prec", "chk"],
+   "description": "Data added after the booklet. Without src it was collected by hand from Google Maps in the browser (no API). src:'osm' = location pre-computed from OpenStreetMap Nominatim (scripts/data/geocode.py). loc is optional (S4-7: the owner may reject only a wrong Google point and keep phone/hours): with loc, prec is required; without loc, prec is optional and src is not allowed – the same rule as the app gate okG (since S4-5). Without loc the app shows the place at the town centre.",
+   "required": ["chk"],
+   "anyOf": [
+    { "required": ["loc", "prec"] },
+    { "propertyNames": { "enum": ["prec", "phone", "periods", "week", "closed", "chk", "q"] } }
+   ],
    "additionalProperties": false,
    "properties": {
     "loc": {
