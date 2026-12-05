@@ -3,6 +3,8 @@
 // Clock frozen: Tuesday 1.12.2026 12:30 / 23:30 and Friday 27.11.2026 12:00 (Israel).
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { launch, open, mapReady, vendorPresent, DATA, META, CITIES, L, il, TUE, FRI, TUE_NIGHT, wall, km, cityLL, LLof, nPl, ORIGIN, APPLIED_HEADERS } from './harness.mjs';
 
 const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
@@ -1348,7 +1350,7 @@ describe('stage 3 QA', () => {
   // todo since S4-3 (data rev 5): 3 places in Bnei Brak now have no exact location, so the town badge label
 // "3 מקומות בבני ברק" (.mkw.tw .mkl) is drawn over the "OpenMapTiles" attribution link at 200%. App bug, not data:
 // REQUESTS.md (map-ux/design-system). Remove the todo when fixed.
-  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { skip: !vendorPresent() && 'needs the GL map', todo: 'S4-3: town badge label covers the attribution (REQUESTS.md)' }, async t => {
+  test('QA3-3 200% on a phone (195x422): the map legend does not cover the map attribution', { skip: !vendorPresent() && 'needs the GL map' }, async t => {
     const r = await go('/', { viewport: Z200, mobile: true, time: TUE, geo: BNEI_BRAK }); const { page } = r;
     try {
       if (await mapReady(page) !== 'gl') return t.skip('no GL');
@@ -1448,6 +1450,125 @@ describe('S4-1 iPhone guide styles in CSS', () => {
     const ic = await page.$$eval('#dlg svg.ig', a => a.map(s => [s.getAttribute('style'), getComputedStyle(s).verticalAlign, getComputedStyle(s).marginInlineEnd]));
     assert.equal(ic.length, 2);
     for (const [style, va, me] of ic) { assert.equal(style, null); assert.equal(va, 'middle'); assert.equal(me, '8px'); }
+    await done(r);
+  });
+});
+
+// S4-5: places from a source other than the Anash booklet (p.src, data/pending-places.json), the filter
+// 'רק רשימת אנ״ש', and g without loc in the live-data gate (data can remove only a wrong location).
+describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
+  const PENDING = JSON.parse(readFileSync(new URL('../../data/pending-places.json', import.meta.url), 'utf8'));
+  const P = PENDING[0];
+  const liveWith = extra => ({ places: DATA.concat(extra), meta: { ...META, rev: META.rev + 1 } });
+  const LABEL = 'לא מהרשימה של אנ״ש';
+  const rowOf = page => page.locator(`#sbody .item[data-u="${P.u}"]`);
+  test('pending-places.json: one place with src, not already in the live data', () => {
+    assert.equal(PENDING.length, 1); assert.ok(P.src && P.src.url && P.src.chk);
+    assert.ok(!DATA.some(p => p.u === P.u));
+  });
+  test('the live data (incl. any src) and the pending place pass the gate; g without loc passes, a bad loc or src does not', () => {
+    // the gate exactly as built into dist/index.html (the app script is not global), run in node
+    const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8');
+    const code = /const K_OK = [^\n]*;/.exec(html)[0] + '\n' + html.slice(html.indexOf('const isStr = '), html.indexOf('const okCities = '))
+      + '\nglobalThis.G = { okSet, okPlace };';
+    const ctx = { HC: { chabad: 1, eda: 1, landa: 1, products: 1 } }; vm.runInNewContext(code, ctx);
+    const { okSet, okPlace } = ctx.G;
+    const res = (([data, pend]) => {
+      const g0 = data.find(p => p.g && p.g.loc && p.g.phone && p.g.periods);
+      const noLoc = structuredClone(g0); delete noLoc.g.loc; delete noLoc.g.prec;
+      const noLocPrec = structuredClone(g0); delete noLocPrec.g.loc;
+      const mk = f => { const p = structuredClone(g0); f(p); return okPlace(p); };
+      return {
+        live: okSet(data), withPending: okSet(data.concat(pend)), noLoc: okPlace(noLoc), noLocPrec: okPlace(noLocPrec),
+        noLocOsm: mk(p => { delete p.g.loc; p.g.src = 'osm'; }), noLocBadPrec: mk(p => { delete p.g.loc; p.g.prec = 'x'; }),
+        locNull: mk(p => { p.g.loc = null; }), locOut: mk(p => { p.g.loc = { lat: 40, lng: 35 }; }), locNoPrec: mk(p => { delete p.g.prec; }),
+        noChk: mk(p => { delete p.g.loc; delete p.g.chk; }), badPhone: mk(p => { delete p.g.loc; p.g.phone = 'x'; }),
+        srcJs: mk(p => { p.src = { list: 'jdn', url: 'javascript:alert(1)' }; }), srcQuote: mk(p => { p.src = { list: 'jdn', url: 'https://a.b/"x' }; }),
+        srcChk: mk(p => { p.src = { list: 'jdn', chk: '5.12.2026' }; }), srcHours: mk(p => { p.src = { list: 'jdn', hours: 5 }; }),
+        srcArr: mk(p => { p.src = ['jdn']; }), srcNewField: mk(p => { p.src = { list: 'other', note: 'x', url: 'https://a.b/', chk: '2026-12-05', extra: 1 }; }),
+      };
+    })([DATA, PENDING]);
+    assert.deepEqual(res, { live: true, withPending: true, noLoc: true, noLocPrec: true, noLocOsm: false, noLocBadPrec: false,
+      locNull: false, locOut: false, locNoPrec: false, noChk: false, badPhone: false,
+      srcJs: false, srcQuote: false, srcChk: false, srcHours: false, srcArr: false, srcNewField: true });
+  });
+  test('a live place whose g has no loc: shown at the town centre (approximate), Google phone and hours kept', async () => {
+    const places = structuredClone(DATA), p = places.find(x => x.g && x.g.loc && x.g.phone && x.g.week && x.k.startsWith('מסעדה'));
+    delete p.g.loc; delete p.g.prec; p.n = 'מקום בלי מיקום בדיקה';
+    const r = await go('/?p=' + p.u, { viewport: PHONE, time: TUE, waitLive: true, liveData: { places, meta: { ...META, rev: META.rev + 1 } } });
+    const { page } = r;
+    await page.waitForFunction(n => document.getElementById('detT') && document.getElementById('detT').textContent === n, p.n);
+    const det = await page.textContent('.det');
+    assert.match(det, /המיקום במפה משוער \(לפי מרכז הישוב\)/);
+    assert.match(det, /לפי Google Maps, נבדק ב/);
+    assert.ok(det.includes(p.g.phone), 'Google phone');
+    assert.equal(await page.locator('.det .hrs').count(), 1, 'Google hours table');
+    assert.match(await page.getAttribute('.acts a.pri', 'href'), /waze\.com\/ul\?q=/, 'navigation by address, not by a point');
+    await done(r);
+  });
+  test('row: subtle label in the secondary line, read with the row; card: source and check date; filter on/off with honest counts', async () => {
+    const r = await go('/', { viewport: PHONE, time: TUE, waitLive: true, liveData: liveWith(PENDING) });
+    const { page } = r;
+    await typeQ(page, P.n);
+    const row = rowOf(page);
+    assert.equal(await row.count(), 1);
+    const l2 = await row.locator('.l2').textContent();
+    assert.ok(l2.includes(LABEL), l2);
+    assert.equal(await row.locator('.nm').textContent(), P.n);
+    // never more prominent than the name: smaller, not bolder, muted
+    const sty = await row.evaluate(b => { const g = e => getComputedStyle(b.querySelector(e)); return { nmFs: parseFloat(g('.nm').fontSize), l2Fs: parseFloat(g('.l2').fontSize), nmW: +g('.nm').fontWeight, l2W: +g('.l2').fontWeight, l2C: g('.l2').color, sub: getComputedStyle(document.documentElement).getPropertyValue('--sub').trim() }; });
+    assert.ok(sty.l2Fs < sty.nmFs && sty.l2W <= sty.nmW, JSON.stringify(sty));
+    // accessible name of the row button includes the label (text, not only an icon or colour)
+    const an = await page.evaluate(u => { const b = document.querySelector(`#sbody .item[data-u="${u}"]`); return b.getAttribute('aria-label') || b.textContent.replace(/\s+/g, ' '); }, P.u);
+    assert.ok(an.includes(P.n) && an.includes(LABEL), an);
+    assert.ok((await row.ariaSnapshot()).includes(LABEL), "a11y tree: the row button's name has the label");
+    // a regular place has no label
+    await typeQ(page, '');
+    assert.equal(await page.locator(`#sbody .item:not([data-u="${P.u}"]) .l2`).evaluateAll((a, l) => a.filter(x => x.textContent.includes(l)).length, LABEL), 0);
+    // card
+    await typeQ(page, P.n); await rowOf(page).click(); await page.waitForSelector('.det');
+    const ks = await page.textContent('.det .ksrc');
+    assert.match(ks, /לא מהרשימה של אנ״ש\. הפרטים לפי אתר העסק, נבדק ב־5 בדצמבר 2026\./);
+    assert.ok(!ks.includes('לפי מאגר מסעדות'), 'not credited to the booklet');
+    const a = page.locator('.det .ksrc a');
+    assert.equal(await a.getAttribute('href'), P.src.url); assert.equal(await a.getAttribute('target'), '_blank');
+    assert.match(await a.getAttribute('aria-label'), /נפתח בחלון חדש/);
+    const dl = await page.textContent('.det .dl');
+    assert.ok(dl.includes(P.src.hours), 'site hours as text');
+    assert.match(dl, /שעות לפי אתר העסק, נבדק ב־5 בדצמבר 2026\. לא נכללות ב״פתוח עכשיו״\./);
+    assert.ok(!dl.includes('לפי Google Maps'));
+    assert.ok(!(await page.textContent('.det .row')).includes('אין מידע על שעות'), 'no "no info" beside the site hours');
+    assert.equal(await page.textContent('#detT'), P.n);
+    await page.click('#back'); await page.waitForSelector('#sbody .item');
+    // filter: off by default, counted on the button, hides the place; the dialog's total follows
+    await typeQ(page, '');
+    const total = DATA.filter(p => p.k.startsWith('מסעדה')).length + 1;
+    assert.equal(await sub(page), nPl(total));
+    await page.click('#fBtn'); await page.waitForSelector('#dlg.on');
+    const opt = page.locator('#dlg .opt[data-anash]');
+    assert.equal(await opt.textContent(), 'רק רשימת אנ״ש'); assert.equal(await opt.getAttribute('aria-pressed'), 'false');
+    assert.match(await page.textContent('#dlg'), /מקום אחד אינו מהרשימה של אנ״ש ומסומן כך\./);
+    assert.match(await page.textContent('#fOk'), new RegExp(`הצגת ${total} מקומות`));
+    await opt.click();
+    await page.waitForFunction(() => document.querySelector('#dlg .opt[data-anash]').getAttribute('aria-pressed') === 'true');
+    assert.match(await page.textContent('#fOk'), new RegExp(`הצגת ${total - 1} מקומות`));
+    await page.click('#fOk');
+    assert.equal(await sub(page), nPl(total - 1));
+    assert.equal(await page.getAttribute('#fBtn', 'aria-label'), 'סינון, מסנן אחד פעיל');
+    assert.equal(await page.textContent('#fN'), '1');
+    await typeQ(page, P.n);
+    assert.equal(await rowOf(page).count(), 0);
+    // empty result offers to widen with an honest count
+    const w = page.locator('#sbody [data-widen]', { hasText: 'גם מקומות שלא מהרשימה של אנ״ש' });
+    assert.equal(await w.count(), 1); assert.match(await w.textContent(), /· 1$/);
+    await w.click(); await page.waitForFunction(u => !!document.querySelector(`#sbody .item[data-u="${u}"]`), P.u);
+    assert.equal(await page.getAttribute('#fBtn', 'aria-label'), 'סינון');
+    await done(r);
+  });
+  test('the filter option is not offered when the data has no such place (no dead option)', async () => {
+    const r = await go('/', { viewport: PHONE, time: TUE });
+    await r.page.click('#fBtn'); await r.page.waitForSelector('#dlg.on');
+    assert.equal(await r.page.locator('#dlg .opt[data-anash]').count(), DATA.some(p => p.src) ? 1 : 0);
     await done(r);
   });
 });
