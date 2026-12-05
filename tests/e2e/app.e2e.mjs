@@ -958,6 +958,7 @@ describe('S2-1 map-ux', () => {
     await page.waitForFunction(() => [...document.querySelectorAll('#map .mk.ap')].some(e => e.textContent.trim() === '2'), null, { timeout: 8000 });
     const lbl = await page.$$eval('#map .mkw', a => a.map(x => x.textContent));
     assert.ok(lbl.some(t => t.includes('2 מקומות בקריית מלאכי')), 'town badge label');
+    assert.deepEqual(await page.$$eval('#map .mkw.tw', a => a.map(w => [getComputedStyle(w).zIndex, getComputedStyle(w.querySelector('.mkl')).backgroundColor !== 'rgba(0, 0, 0, 0)'])), [['4', true]], 'S4-1: the town label sits above nearby markers, on a backing');
     const townOnly = DATA.filter(p => p.c === 'קריית מלאכי' && !(p.g && p.g.loc) && p.k.startsWith('מסעדה'));
     assert.equal(townOnly.length, 2);
     await page.evaluate(() => document.querySelectorAll('#map .maplibregl-marker').forEach(m => { m.__keep = 1; }));
@@ -968,6 +969,7 @@ describe('S2-1 map-ux', () => {
     await page.hover(`#sbody .item[data-u="${p.u}"]`);
     await page.waitForFunction(() => document.querySelector('#map .mkw.hov'), null, { timeout: 3000 });
     assert.equal(await page.$$eval('#map .mkw.hov', a => a.length), 1, 'hovered row lifts one marker');
+    assert.deepEqual(await page.$eval('#map .mkw.hov .mk', m => [getComputedStyle(m).scale, m.style.scale]), ['1.3', ''], 'S4-1: enlarged by CSS (.mkw.hov .mk, --mk-hov), no inline scale');
     await page.mouse.move(5, 790); await page.waitForFunction(() => !document.querySelector('#map .mkw.hov'));
     await done(r);
   });
@@ -1349,5 +1351,97 @@ describe('stage 3 QA', () => {
       const hid = await page.evaluate(() => [...document.querySelectorAll('.attr a')].filter(a => { const r = a.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(h === a || a.contains(h)); }).map(a => a.textContent));
       assert.deepEqual(hid, []);
     } finally { await r.ctx.close(); }
+  });
+});
+
+// S4-1: "פתוח בשישי" is not offered from candle lighting on Friday until Motzei Shabbat (the app is not used on Shabbat).
+// Friday 4.12.2026: candle lighting in Safed 16:13 (18 min), the earliest town is Jerusalem 15:54 (40 min).
+describe('S4-1 Shabbat: no "פתוח בשישי" after candle lighting', () => {
+  const at = (h, m, d = 4) => il(2026, 12, d, h, m);
+  const SAFED = { kl3_f: JSON.stringify({ open: false, hc: [], t: [], food: '', kind: 'מסעדה', city: 'צפת', sort: 'dist' }) };
+  const safedCandles = L.candles('צפת', cityLL('צפת'), new Date(2026, 11, 4));
+  test('the frozen dates are what the tests assume', () => {
+    assert.equal(safedCandles, '16:13');
+    assert.equal(L.candles('ירושלים', cityLL('ירושלים'), new Date(2026, 11, 4)), '15:54');
+    const earliest = Object.keys(CITIES).map(c => L.candles(c, cityLL(c), new Date(2026, 11, 4))).sort()[0];
+    assert.equal(earliest, '15:54');
+  });
+  test('Friday 15:50 in Safed (before candle lighting): chip and candle line offered', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: at(15, 50), ls: SAFED });
+    const { page } = r;
+    assert.ok(await page.isVisible('#cFri'));
+    assert.match(await page.textContent('#sbody .shab'), /הדלקת נרות בצפת היום: 16:13/);
+    await page.click('#cFri'); await page.waitForFunction(() => document.getElementById('sTitle').textContent === 'פתוח בשישי');
+    await done(r);
+  });
+  test('Friday 16:15 in Safed (after candle lighting): no chip, no banner, no candle line in a Safed card', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: at(16, 15), ls: SAFED });
+    const { page } = r;
+    assert.equal(await page.isVisible('#cFri'), false);
+    assert.equal(await page.locator('#sbody .shab').count(), 0);
+    await done(r);
+    const p = DATA.find(x => x.c === 'צפת' && x.g && x.g.loc);
+    const r2 = await go('/?p=' + p.u, { viewport: PHONE, mobile: true, time: at(16, 15), ls: SAFED });
+    await r2.page.waitForSelector('.det');
+    assert.doesNotMatch(await r2.page.textContent('.det'), /הדלקת נרות/);
+    await done(r2);
+    const r3 = await go('/?p=' + p.u, { viewport: PHONE, mobile: true, time: at(15, 50), ls: SAFED });
+    await r3.page.waitForSelector('.det');
+    assert.match(await r3.page.textContent('.det'), /הדלקת נרות בצפת ביום שישי: 16:13/);
+    await done(r3);
+  });
+  test('no location: the earliest candle lighting of any town (Jerusalem 15:54) decides', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: at(15, 50) });
+    assert.ok(await r.page.isVisible('#cFri'), '15:50: still offered');
+    await done(r);
+    const r2 = await go('/', { viewport: PHONE, mobile: true, time: at(15, 56) });
+    assert.equal(await r2.page.isVisible('#cFri'), false, '15:56: Jerusalem is in Shabbat');
+    await done(r2);
+  });
+  test('"פתוח בשישי" on when candle lighting arrives: turned off gracefully (all places, message, focus on the chip row)', async () => {
+    const r = await go('/', { viewport: DESK, time: at(16, 11), clockInstall: true, ls: SAFED });
+    const { page } = r;
+    await page.focus('#cFri'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('sTitle').textContent === 'פתוח בשישי');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'cFri');
+    await page.clock.runFor(61000); // 16:12, still Friday
+    assert.equal(await title(page), 'פתוח בשישי');
+    await page.clock.runFor(61000); // 16:13, candle lighting in Safed
+    await page.waitForFunction(() => document.getElementById('cFri').hidden);
+    assert.equal(await title(page), 'צפת והסביבה');
+    assert.equal(await page.getAttribute('#cFri', 'aria-pressed'), 'false');
+    assert.match(await page.textContent('#toast'), /הגיע זמן הדלקת נרות\. הסינון "פתוח בשישי" הוסר/);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'cOpen', 'focus moved to the next chip, not lost to body');
+    assert.equal(await page.locator('#sbody .shab').count(), 0);
+    await page.clock.runFor(61000);
+    assert.equal(await page.isVisible('#cFri'), false, 'stays hidden on the next refresh');
+    await done(r);
+  });
+  test('Shabbat noon and Motzei Shabbat 19:00: no chip; the rest works', async () => {
+    for (const t of [at(12, 0, 5), at(19, 0, 5)]) {
+      const r = await go('/', { viewport: PHONE, mobile: true, time: t, ls: SAFED });
+      const { page } = r;
+      assert.equal(await page.isVisible('#cFri'), false);
+      assert.equal(await page.locator('#sbody .shab').count(), 0);
+      await page.click('#cOpen'); await page.waitForFunction(() => document.getElementById('cOpen').getAttribute('aria-pressed') === 'true');
+      await done(r);
+    }
+  });
+  test('Thursday evening: still offered (planning for Friday)', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: at(20, 0, 3), ls: SAFED });
+    assert.ok(await r.page.isVisible('#cFri'));
+    await done(r);
+  });
+});
+
+describe('S4-1 iPhone guide styles in CSS', () => {
+  test('iPhone guide icons: class, no inline style', async () => {
+    const r = await go('/', { viewport: PHONE, mobile: true, time: TUE, ua: IPHONE_UA });
+    const { page } = r; await halfSheet(page);
+    await page.click('#inst'); await page.waitForSelector('#dlg.on');
+    const ic = await page.$$eval('#dlg svg.ig', a => a.map(s => [s.getAttribute('style'), getComputedStyle(s).verticalAlign, getComputedStyle(s).marginInlineEnd]));
+    assert.equal(ic.length, 2);
+    for (const [style, va, me] of ic) { assert.equal(style, null); assert.equal(va, 'middle'); assert.equal(me, '8px'); }
+    await done(r);
   });
 });

@@ -30,7 +30,7 @@ export const CITIES = JSON.parse(readFileSync(join(ROOT, 'data/cities.json'), 'u
 
 // src/logic.js in node, to compute expected counts independently of the DOM
 const ctx = { Intl, Date, Math, String, Number, Object };
-vm.runInNewContext(readFileSync(join(ROOT, 'src/logic.js'), 'utf8') + ';globalThis.L={statusAt,normText,friRanges,NOINFO};', ctx);
+vm.runInNewContext(readFileSync(join(ROOT, 'src/logic.js'), 'utf8') + ';globalThis.L={statusAt,normText,friRanges,NOINFO,candles};', ctx);
 export const L = ctx.L;
 
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png', '.woff2':'font/woff2', '.txt':'text/plain' };
