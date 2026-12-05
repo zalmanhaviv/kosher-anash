@@ -139,7 +139,7 @@ text{font-family:var(--font)!important}
 .item .src{color:var(--warn-ink);font-weight:var(--fw-med);margin-top:3px}
 /* status: text colour + quiet label background */
 .st-y{color:var(--open);background:var(--open-bg)}.st-s{color:var(--soon);background:var(--soon-bg)}.st-n{color:var(--closed);background:var(--closed-bg)}
-.st-u{color:var(--sub);font-weight:var(--fw-med)}.st-x{color:var(--closed);background:var(--closed-bg);text-decoration:line-through}
+.st-u,.st-h{color:var(--sub);font-weight:var(--fw-med)}.st-x{color:var(--closed);background:var(--closed-bg);text-decoration:line-through}
 [class^="st-"]{font-variant-numeric:tabular-nums}
 .k-chabad{color:var(--chabad)}.k-eda{color:var(--eda)}.k-landa{color:var(--landa)}.k-products{color:var(--products)}
 .b-chabad{background:var(--chabad)}.b-eda{background:var(--eda)}.b-landa{background:var(--landa)}
@@ -193,7 +193,7 @@ h3.sec-h{margin:0}
 .det .addr{color:var(--sub);font-size:var(--fs-base);margin-top:var(--s1)}
 .det .row{display:flex;gap:var(--s1) var(--s3);flex-wrap:wrap;margin-top:var(--s3);font-size:var(--fs-sm);color:var(--sub);align-items:center}
 .det .row [class^="st-"]{flex-basis:auto;padding:5px var(--s3);border-radius:10px;font-size:var(--fs-base);font-weight:var(--fw-med)}
-.det .row .st-u{padding:0}
+.det .row .st-u,.det .row .st-h{padding:0}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:var(--s4) 0}
 .acts a,.acts button{min-height:var(--act-h);padding:var(--s2) var(--s1);border-radius:var(--r-md);border:0;background:var(--surface);box-shadow:var(--sh-card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);color:var(--brand);text-decoration:none;font-size:var(--fs-sm);font-weight:var(--fw-med)}
 .acts a.pri{grid-column:1/-1;flex-direction:row;gap:var(--s2);min-height:var(--act-pri-h);background:var(--brand);color:var(--on-brand);font-size:var(--fs-input);box-shadow:none}
@@ -256,7 +256,7 @@ h3.sec-h{margin:0}
 /* marker of the list row under the mouse (desktop, hoverMk) */
 .mkw.hov .mk{scale:var(--mk-hov)}
 .mk{position:relative;width:var(--mk);height:var(--mk);border-radius:50%;border:2px solid var(--pin-ring);box-shadow:var(--sh-mk);display:grid;place-items:center;color:var(--on-k);font:var(--fw-head) var(--fs-mk)/1 var(--font);transition:transform var(--dur-fast)}
-.mk:not(.op):not(.nu):not(.sel):not(.tw){width:var(--mk-closed);height:var(--mk-closed);font-size:var(--fs-mk-closed)}
+.mk:not(.op):not(.nu):not(.sel):not(.tw):not(.sh){width:var(--mk-closed);height:var(--mk-closed);font-size:var(--fs-mk-closed)}
 .mk.op::after,.mk.nu::after{content:"";position:absolute;top:-3px;left:-3px;width:var(--mk-dot);height:var(--mk-dot);border-radius:50%;background:var(--open);border:2px solid var(--pin-ring)}
 .mk.nu::after{background:var(--pin-ring);border-color:var(--sub);box-shadow:0 0 0 1px var(--pin-ring)}
 .mk[style*="--products"]{background:var(--surface)!important;color:var(--products);box-shadow:inset 0 0 0 2px var(--products),var(--sh-mk)}
@@ -403,7 +403,18 @@ if (ME && ME.src === 'gps') { ME = null; LS.set('kl3_me', null); } // GPS positi
 let sel = null, shown = 40, rows = [];
 S.when = null; // planned time (Date) or null = now
 const T = () => S.when ? new Date(S.when) : IL();
-const status = (p, now = T()) => statusAt(p, now, !!S.when);
+// Shabbat window of the place's town (owner decision 5.12, S4-6): from its candle lighting on Friday to Shabbat end the place
+// shows only its published hours of that day (status 'h'), never open or closed. Town centre, so a place and its town's
+// candle-lighting line agree; cached per town and week.
+const SHAB = new Map();
+const shabLL = p => cityLL(p.c) || LLof(p);
+function shabOf(p, now) {
+  const ll = shabLL(p); if (!ll) return null;
+  const k = p.c + '|' + new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()).toDateString();
+  if (!SHAB.has(k)) { if (SHAB.size > 400) SHAB.clear(); SHAB.set(k, shabbatCtx(p.c, ll, now)); }
+  return SHAB.get(k);
+}
+const status = (p, now = T()) => statusAt(p, now, !!S.when, shabOf(p, now));
 let INST = null; const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
 // ---------- geo ----------
@@ -454,7 +465,7 @@ function srcLine(g) {
 const DOUBT = 'נראה שהמידע אינו מדוייק';
 const doubtful = p => !!(p.g && Array.isArray(p.g.q) && (p.g.q.includes('hours-shabbat') || p.g.q.includes('hours-24h')));
 const nPl = n => n === 1 ? 'מקום אחד' : n + ' מקומות';
-const hasHours = p => !!(p.g && p.g.periods && p.g.periods.length);
+const hasHours = p => hasPeriods(p); // Google's periods or the business site's (src.periods)
 const shabFood = p => p.f === 'אוכל לשבת' || p.k === 'אוכל לשבת';
 const FRI_NOINFO = 'אין מידע על שעות בשישי';
 // p.src (data/schema.json, owner decision 5.12): a place that is not from the Anash booklet. A subtle label in the row's
@@ -610,7 +621,7 @@ function itemHTML({p, st, d}, short) {
       <span class="nm">${esc(p.n)}</span>
       <span class="l2">${esc([p.f, notAnash(p) && NOT_ANASH, [p.s, p.c].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>
       <span class="l3"><span class="kh k-${p.hc}">${esc(shortH(p))}</span>${p.t.length ? `<span style="color:var(--sub)">${esc(p.t.join('/'))}</span>` : ''}${st.t ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}</span>
-      ${doubtful(p) ? `<span class="src">${DOUBT}</span>` : ''}
+      ${doubtful(p) || st.doubt ? `<span class="src">${DOUBT}</span>` : ''}
     </span>
     <span class="ds">${esc(distTxt(p, d, short === true)).replace(' ממרכז ', '<br>ממרכז ')}</span>
   </button>`;
@@ -650,11 +661,12 @@ function render() {
   // header (hidden while a card is open, so there is no empty heading: A11Y-07)
   $('sTitle').closest('.stitle').hidden = false; document.title = TITLE;
   $('sTitle').textContent = S.fri ? 'פתוח בשישי' : ME ? (ME.src === 'gps' ? 'קרוב אליך' : 'ליד ' + ME.label) : (S.city ? S.city + ' והסביבה' : 'מקומות כשרים');
-  { const nU = S.open || S.fri ? rows.filter(r => r.st.s === 'u').length : 0, nO = rows.length - nU;
+  // nH: places in their Shabbat window (published hours only, status 'h'): neither open nor without information
+  { const nU = S.open || S.fri ? rows.filter(r => r.st.s === 'u').length : 0, nH = S.open && !S.fri ? rows.filter(r => r.st.s === 'h').length : 0, nO = rows.length - nU - nH;
     // never empty: the live region announces 'no results' too (A11Y-04); similar-spelling results say so
     $('sSub').textContent = !rows.length ? 'לא נמצאו מקומות' : (!(S.open || S.fri) ? nPl(rows.length)
       : S.fri ? (nO === 0 ? 'אין מקומות עם שעות בשישי' : nO === 1 ? 'מקום אחד פתוח בשישי' : nO + ' פתוחים בשישי') + (nU ? ` · ${nU} בלי מידע על שעות` : '')
-      : (nO === 0 ? (S.when ? 'אין מקומות פתוחים בזמן הזה' : 'אין מקומות פתוחים כרגע') : nO === 1 ? 'מקום אחד פתוח' : nO + ' פתוחים') + (nU ? ` · ${nU} בלי מידע על שעות` : '')) + (FUZZY ? ' · תוצאות דומות' : ''); }
+      : (nO === 0 ? (S.when ? 'אין מקומות פתוחים בזמן הזה' : 'אין מקומות פתוחים כרגע') : nO === 1 ? 'מקום אחד פתוח' : nO + ' פתוחים') + (nH ? ` · ${nH} עם שעות שפורסמו` : '') + (nU ? ` · ${nU} בלי מידע על שעות` : '')) + (FUZZY ? ' · תוצאות דומות' : ''); }
   let top = '';
   if (!ME && !S.city) top = `<div class="cta"><p><b>מה קרוב אליך?</b>נציג קודם את המקומות הכי קרובים.</p><div style="display:flex;flex-direction:column;gap:6px"><button class="btn pri" id="ctaGps">איתור מיקום</button><button class="btn ghost" id="ctaCity">בחירת ישוב</button></div></div>`;
   const fb = fridayBanner(now); if (fb) top += fb;
@@ -762,7 +774,7 @@ function detail(p, keepScroll, quiet) {
   // one hour format in the table: 07:00 (not 7:00), a whole day '0:00–24:00' = 'פתוח 24 שעות' (P2-3)
   const dayHrs = i => fmtHrs((g.week[(i + 6) % 7] || '').replace(/^[^:]+:\s*/, ''));
   const hrs = g.week && g.week.length === 7 ? DAYS.map((n, i) => { const v = dayHrs(i); const cls = i===today ? 't' : ''; return `<span class="${cls}">${n}</span><span class="${cls}">${/\d/.test(v) ? v.split(/,\s*/).map(x => `<bdi>${esc(x)}</bdi>`).join(', ') : esc(v)}</span>`; }).join('') : '';
-  const fri = now.getDay() === 5 || now.getDay() === 4 ? (() => { const ll2 = LLof(p); if (!ll2) return ''; const f = new Date(now); f.setDate(f.getDate() + (5 - f.getDay())); const c = candles(p.c, ll2, f);
+  const fri = now.getDay() === 5 || now.getDay() === 4 ? (() => { const ll2 = shabLL(p); if (!ll2) return ''; const f = new Date(now); f.setDate(f.getDate() + (5 - f.getDay())); const c = candles(p.c, ll2, f);
     if (now.getDay() === 5 && now.getHours() * 60 + now.getMinutes() >= toMin(c)) return ''; // passed (as the banner): no Shabbat line
     return `<div class="src">הדלקת נרות ב${esc(p.c)} ביום שישי: ${esc(c)}</div>`; })() : '';
   $('sTitle').textContent = ''; $('sSub').textContent = ''; $('sTitle').closest('.stitle').hidden = true; document.title = p.n + ' – ' + APP;
@@ -779,7 +791,7 @@ function detail(p, keepScroll, quiet) {
       ${phone ? `<a href="tel:${esc(phone.replace(/[^\d+]/g,''))}" aria-label="חיוג ${esc(phone)}">${IC.tel}<span>חיוג <small>${esc(phone)}</small></span></a>` : ''}
     </div>
     <div class="kbox"><span class="ks b-${p.hc}" aria-hidden="true">${HL[p.hc]}</span><div><div class="kt">כשרות</div><div class="kn">${esc(p.h || HC[p.hc])}</div><div class="ksrc">${notAnash(p) ? srcSite(p) : 'לפי מאגר מסעדות לאנ״ש חב״ד, ניסן ה׳תשפ״ה'}</div></div></div>
-    <div class="dl"><h4>שעות פתיחה${hrs && dayHrs(today) ? ' · היום: <bdi>' + esc(dayHrs(today)) + '</bdi>' : ''}</h4>${hrs ? `<div class="hrs">${hrs}</div>` : siteHrs ? `<div>${esc(siteHrs)}</div><div class="src">שעות לפי אתר העסק${p.src.chk ? ', נבדק ב־' + esc(fmtDate(p.src.chk)) : ''}. לא נכללות ב״פתוח עכשיו״. כדאי לוודא לפני שיוצאים.</div>` : p.fri ? `<div>פתוח בליל שישי (לפי המאגר), השעות לא ידועות</div>` : `<div style="color:var(--sub);font-weight:600">${NOINFO}</div>`}${doubtful(p) ? `<div class="src"><span class="stale">${DOUBT}</span></div>` : ''}${hrs || g.src === 'osm' ? srcLine(g) : ''}${fri}</div>
+    <div class="dl"><h4>שעות פתיחה${hrs && dayHrs(today) ? ' · היום: <bdi>' + esc(dayHrs(today)) + '</bdi>' : ''}</h4>${hrs ? `<div class="hrs">${hrs}</div>` : siteHrs ? `<div>${esc(siteHrs)}</div><div class="src">שעות לפי אתר העסק${p.src.chk ? ', נבדק ב־' + esc(fmtDate(p.src.chk)) : ''}${hasPeriods(p) ? '. כדאי לוודא לפני שיוצאים.' : '. לא נכללות ב״פתוח עכשיו״. כדאי לוודא לפני שיוצאים.'}</div>` : p.fri ? `<div>פתוח בליל שישי (לפי המאגר), השעות לא ידועות</div>` : `<div style="color:var(--sub);font-weight:600">${NOINFO}</div>`}${doubtful(p) || st.doubt ? `<div class="src"><span class="stale">${DOUBT}</span></div>` : ''}${hrs || g.src === 'osm' ? srcLine(g) : ''}${fri}</div>
     <div class="report-slot" aria-hidden="true"></div>
     <p class="warn">יש לבדוק את תעודת הכשרות במקום העסק.</p>
   </div>`);
@@ -959,8 +971,9 @@ function paint() {
     const k = ll.lat.toFixed(4) + ',' + ll.lng.toFixed(4), n = seen[k] = (seen[k] || 0) + 1;
     const ang = n * 2.4, r = n > 1 ? 0.00009 * Math.sqrt(n) : 0;
     const isSel = p.id === sel, big = isSel || z >= 16;
-    const op = /[ys]/.test(st.s), nu = st.s === 'u'; // no published hours: its own muted look, never the open dot
-    putMk('p:' + p.u, `<div class="mk ${isSel ? 'sel' : ''} ${op ? 'op' : ''} ${nu ? 'nu' : ''} ${exact(p) ? '' : 'ap'}"${nu ? ` title="${esc(st.t)}"` : ''} style="${exact(p) ? 'background:' + HCOL[p.hc] : 'color:' + HCOL[p.hc]}">${HL[p.hc]}</div>${big ? `<span class="mkl">${esc(p.n)}</span>` : ''}`, isSel ? 'top' : '',
+    const op = /[ys]/.test(st.s), nu = st.s === 'u', sh = st.s === 'h'; // no published hours: its own muted look, never the open dot
+    // sh: Shabbat window (published hours only) – full size, no dot: neither open nor faded as closed (S4-6)
+    putMk('p:' + p.u, `<div class="mk ${isSel ? 'sel' : ''} ${op ? 'op' : ''} ${nu ? 'nu' : ''} ${sh ? 'sh' : ''} ${exact(p) ? '' : 'ap'}"${nu || sh ? ` title="${esc(st.t)}"` : ''} style="${exact(p) ? 'background:' + HCOL[p.hc] : 'color:' + HCOL[p.hc]}">${HL[p.hc]}</div>${big ? `<span class="mkl">${esc(p.n)}</span>` : ''}`, isSel ? 'top' : '',
       [ll.lng + r * Math.cos(ang), ll.lat + r * Math.sin(ang)], () => detail(PLACES[p.id] === p ? p : byU(p.u) || p), p.id);
   }
   sweep();
@@ -1285,7 +1298,10 @@ const okG = g => isObj(g)
 const okSrc = s => isObj(s)
   && (s.url === undefined || (isStr(s.url) && /^https:\/\/[^\s<>"'`]+$/.test(s.url)))
   && (s.chk === undefined || (isStr(s.chk) && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s.chk)))
-  && (s.hours === undefined || isStr(s.hours));
+  && (s.hours === undefined || isStr(s.hours))
+  && (s.periods === undefined || (Array.isArray(s.periods) && s.periods.every(x => okPeriod(x) || okMotzei(x))));
+// src.periods (S4-6): periods like g.periods, or a Motzei Shabbat opening relative to Shabbat end (logic.js periodsOf)
+const okMotzei = x => isObj(x) && x.after === 'shabbat-end' && isInt(x.plus, 0, 180) && isStr(x.close) && /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(x.close);
 const okPlace = p => isObj(p)
   && isStr(p.u) && /^[0-9a-f]{7,8}$/.test(p.u)
   && isStr(p.n) && p.n !== '' && isStr(p.s) && isStr(p.c) && p.c !== '' && isStr(p.h) && p.h !== ''

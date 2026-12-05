@@ -11,7 +11,8 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
 const HC = { chabad: 'חב״ד', eda: 'העדה החרדית', landa: 'לנדא', products: 'מוצרי העדה/לנדא' };
 const hay = p => L.normText([p.n, p.s, p.c, p.h, p.f, p.tt, HC[p.hc]].join(' '));
 const restaurants = DATA.filter(p => p.k.startsWith('מסעדה'));
-const st = (p, t) => L.statusAt(p, wall(t), false);
+// with the Shabbat window of the place's town, as the app (S4-6): town centre, else the place's own point
+const st = (p, t) => { const w = wall(t); return L.statusAt(p, w, false, L.shabbatCtx(p.c, cityLL(p.c) || LLof(p), w)); };
 // data date as the app writes it ("5 בדצמבר 2026"), from data/meta.json – so a data update does not break the tests (S4-3)
 const HEB_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const UPDATED = `${+META.updated.slice(8)} ב${HEB_MONTHS[+META.updated.slice(5, 7) - 1]} ${META.updated.slice(0, 4)}`;
@@ -1486,11 +1487,19 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
         srcJs: mk(p => { p.src = { list: 'jdn', url: 'javascript:alert(1)' }; }), srcQuote: mk(p => { p.src = { list: 'jdn', url: 'https://a.b/"x' }; }),
         srcChk: mk(p => { p.src = { list: 'jdn', chk: '5.12.2026' }; }), srcHours: mk(p => { p.src = { list: 'jdn', hours: 5 }; }),
         srcArr: mk(p => { p.src = ['jdn']; }), srcNewField: mk(p => { p.src = { list: 'other', note: 'x', url: 'https://a.b/', chk: '2026-12-05', extra: 1 }; }),
+        // S4-6 src.periods: periods like g.periods and a Motzei Shabbat opening {after, plus, close}
+        srcPeriods: mk(p => { p.src = { list: 'jdn', periods: [[0, 10, 0, 0, 23, 30], { after: 'shabbat-end', plus: 30, close: '24:00' }] }; }),
+        srcPerBad: mk(p => { p.src = { list: 'jdn', periods: [[0, 10, 0, 0, 25, 0]] }; }),
+        srcPerNotArr: mk(p => { p.src = { list: 'jdn', periods: { after: 'shabbat-end', plus: 30, close: '24:00' } }; }),
+        srcMotzeiAfter: mk(p => { p.src = { list: 'jdn', periods: [{ after: 'sunset', plus: 30, close: '24:00' }] }; }),
+        srcMotzeiClose: mk(p => { p.src = { list: 'jdn', periods: [{ after: 'shabbat-end', plus: 30, close: '24:30' }] }; }),
+        srcMotzeiPlus: mk(p => { p.src = { list: 'jdn', periods: [{ after: 'shabbat-end', plus: -5, close: '23:00' }] }; }),
       };
     })([DATA, PENDING]);
     assert.deepEqual(res, { live: true, withPending: true, noLoc: true, noLocPrec: true, noLocOsm: false, noLocBadPrec: false,
       locNull: false, locOut: false, locNoPrec: false, noChk: false, badPhone: false,
-      srcJs: false, srcQuote: false, srcChk: false, srcHours: false, srcArr: false, srcNewField: true });
+      srcJs: false, srcQuote: false, srcChk: false, srcHours: false, srcArr: false, srcNewField: true,
+      srcPeriods: true, srcPerBad: false, srcPerNotArr: false, srcMotzeiAfter: false, srcMotzeiClose: false, srcMotzeiPlus: false });
   });
   test('a live place whose g has no loc: shown at the town centre (approximate), Google phone and hours kept', async () => {
     const places = structuredClone(DATA), p = places.find(x => x.g && x.g.loc && x.g.phone && x.g.week && x.k.startsWith('מסעדה'));
@@ -1535,7 +1544,10 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
     assert.match(await a.getAttribute('aria-label'), /נפתח בחלון חדש/);
     const dl = await page.textContent('.det .dl');
     assert.ok(dl.includes(P.src.hours), 'site hours as text');
-    assert.match(dl, /שעות לפי אתר העסק, נבדק ב־5 בדצמבר 2026\. לא נכללות ב״פתוח עכשיו״\./);
+    // S4-6: the site's hours are also in src.periods, so they count in 'open now' (no 'לא נכללות' line)
+    assert.match(dl, /שעות לפי אתר העסק, נבדק ב־5 בדצמבר 2026\. כדאי לוודא לפני שיוצאים\./);
+    assert.ok(!dl.includes('לא נכללות'), dl);
+    assert.equal(await page.textContent('.det .row [class^="st-"]'), 'פתוח עד 23:30', 'Tuesday 12:30: status from src.periods');
     assert.ok(!dl.includes('לפי Google Maps'));
     assert.ok(!(await page.textContent('.det .row')).includes('אין מידע על שעות'), 'no "no info" beside the site hours');
     assert.equal(await page.textContent('#detT'), P.n);
@@ -1570,5 +1582,122 @@ describe('S4-5 not from the Anash list (p.src) and g without loc', () => {
     await r.page.click('#fBtn'); await r.page.waitForSelector('#dlg.on');
     assert.equal(await r.page.locator('#dlg .opt[data-anash]').count(), DATA.some(p => p.src) ? 1 : 0);
     await done(r);
+  });
+});
+
+// S4-6 (owner decision 5.12): from candle lighting on Friday until Shabbat end (the place's town) no place shows an open or
+// closed status – only the hours published for that day, with 'נראה שהמידע אינו מדוייק' when they fall inside Shabbat; not
+// counted as open; neutral map marker. After Shabbat end everything is normal (Motzei Shabbat openings, src.periods).
+// Jerusalem: candle lighting Friday 4.12.2026 15:54, Shabbat end Saturday 5.12 17:15 (chabad.org 17:14).
+describe('S4-6 Shabbat window: published hours only, no open/closed status', () => {
+  const PENDING = JSON.parse(readFileSync(new URL('../../data/pending-places.json', import.meta.url), 'utf8'));
+  const PP = PENDING.find(p => p.n === 'פיצה פלייס');
+  const JLM = { kl3_f: JSON.stringify({ open: false, hc: [], t: [], food: '', kind: 'מסעדה', city: 'ירושלים', sort: 'dist' }) };
+  const JLM_OPEN = { kl3_f: JSON.stringify({ open: true, hc: [], t: [], food: '', kind: 'מסעדה', city: 'ירושלים', sort: 'dist' }) };
+  const DOUBT = 'נראה שהמידע אינו מדוייק';
+  // a Jerusalem place with Helman-like hours: Sunday–Thursday 08:00–22:00, Friday 08:00–17:30, Saturday closed
+  const places = structuredClone(DATA);
+  const H = places.find(p => p.c === 'ירושלים' && p.k.startsWith('מסעדה') && p.g && p.g.loc && p.g.week && !p.g.closed && !p.g.q && !p.src);
+  H.n = 'מקום בדיקה שבת'; H.g.periods = [0, 1, 2, 3, 4].map(d => [d, 8, 0, d, 22, 0]).concat([[5, 8, 0, 5, 17, 30]]);
+  H.g.week = ['יום שני: 8:00–22:00', 'יום שלישי: 8:00–22:00', 'יום רביעי: 8:00–22:00', 'יום חמישי: 8:00–22:00', 'יום שישי: 8:00–17:30', 'יום שבת: סגור', 'יום ראשון: 8:00–22:00'];
+  const all = places.concat(PENDING);
+  const live = { places: all, meta: { ...META, rev: META.rev + 1 } };
+  const inJlm = p => p.k.startsWith('מסעדה') && (p.c === 'ירושלים' || (cityLL(p.c) && LLof(p) && km(cityLL('ירושלים'), LLof(p)) <= 12));
+  const FRI1610 = il(2026, 12, 4, 16, 10), SAT_NOON = il(2026, 12, 5, 12, 0), SAT1720 = il(2026, 12, 5, 17, 20), SAT1750 = il(2026, 12, 5, 17, 50);
+  const rowOf = (page, u) => page.locator(`#sbody .item[data-u="${u}"]`);
+
+  test('the frozen times are what the tests assume (Jerusalem 15:54 / 17:15)', () => {
+    const c = L.shabbatCtx('ירושלים', cityLL('ירושלים'), wall(FRI1610));
+    assert.equal(c.cs - 5 * 1440, 15 * 60 + 54); assert.equal(c.ce - 6 * 1440, 17 * 60 + 15);
+    assert.equal(st(H, FRI1610).s, 'h'); assert.equal(st(H, SAT1720).s, 'n');
+  });
+
+  test('Friday 16:10 in Jerusalem: published Friday hours + doubt note, no open/closed anywhere, nothing counted as open', async () => {
+    const r = await go('/', { viewport: PHONE, time: FRI1610, waitLive: true, liveData: live, ls: JLM });
+    const { page } = r;
+    const view = all.filter(inJlm), nOpen = view.filter(p => /[ys]/.test(st(p, FRI1610).s)).length;
+    assert.equal(nOpen, 0, 'every place around Jerusalem is in its Shabbat window at 16:10');
+    assert.equal(await page.textContent('#cOpenT'), 'פתוח עכשיו', 'no open count on the chip');
+    const cls = await page.$$eval('#sbody .item .l3 [class^="st-"]', a => a.map(x => x.className));
+    assert.ok(cls.length > 0 && cls.every(c => c === 'st-h' || c === 'st-u' || c === 'st-x'), [...new Set(cls)].join());
+    assert.ok(cls.includes('st-h'));
+    const texts = await page.$$eval('#sbody .item .l3 .st-h', a => a.map(x => x.textContent));
+    assert.ok(texts.every(t => /^שעות שפורסמו לשישי: /.test(t)), texts.find(t => !/^שעות שפורסמו לשישי: /.test(t)));
+    const rowsTxt = (await page.$$eval('#sbody .item .l3', a => a.map(x => x.textContent))).join(' | ');
+    assert.ok(!/פתוח עד|נסגר בעוד|סגור עכשיו|נפתח /.test(rowsTxt), 'no open/closed wording: ' + rowsTxt.slice(0, 300));
+    await typeQ(page, H.n);
+    const row = rowOf(page, H.u);
+    assert.equal(await row.locator('.l3 .st-h').textContent(), 'שעות שפורסמו לשישי: 08:00–17:30');
+    assert.equal(await row.locator('.src').textContent(), DOUBT);
+    // the card: the same line, the doubt note under the hours table, no candle-lighting line (passed)
+    await row.click(); await page.waitForSelector('.det');
+    assert.equal(await page.textContent('.det .row [class^="st-"]'), 'שעות שפורסמו לשישי: 08:00–17:30');
+    assert.equal(await page.locator('.det .row .st-y, .det .row .st-n, .det .row .st-s').count(), 0);
+    const dl = await page.textContent('.det .dl');
+    assert.ok(dl.includes(DOUBT), dl); assert.ok(dl.includes('8:00–17:30') || dl.includes('08:00–17:30'), 'the hours table stays');
+    assert.ok(!dl.includes('הדלקת נרות'));
+    await done(r);
+  });
+
+  test('Friday 16:10 with "פתוח עכשיו": not counted as open, listed (never hidden), honest header', async () => {
+    const r = await go('/', { viewport: PHONE, time: FRI1610, waitLive: true, liveData: live, ls: JLM_OPEN });
+    const { page } = r;
+    const view = all.filter(inJlm).filter(p => !/[nx]/.test(st(p, FRI1610).s));
+    const nH = view.filter(p => st(p, FRI1610).s === 'h').length, nU = view.filter(p => st(p, FRI1610).s === 'u').length;
+    assert.ok(nH > 0 && nU > 0);
+    await page.waitForFunction(t => document.getElementById('sSub').textContent === t, `אין מקומות פתוחים כרגע · ${nH} עם שעות שפורסמו · ${nU} בלי מידע על שעות`, { timeout: 5000 })
+      .catch(async () => assert.fail('header: ' + await sub(page)));
+    assert.equal(await page.textContent('#cOpenT'), 'פתוח עכשיו');
+    const mode = await mapReady(page);
+    if (mode === 'gl') {
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('#map .mk.op').count(), 0, 'no open dot');
+      const sh = await page.$$eval('#map .mk.sh', a => a.map(m => getComputedStyle(m).width));
+      const nu = await page.$$eval('#map .mk.nu', a => a.map(m => getComputedStyle(m).width));
+      if (sh.length && nu.length) assert.equal(sh[0], nu[0], 'neutral marker: full size, not the small closed one');
+    }
+    await done(r);
+  });
+
+  test('Saturday noon: Saturday\'s published hours (also a Motzei Shabbat opening from src.periods), no doubt note', async () => {
+    const r = await go('/', { viewport: PHONE, time: SAT_NOON, waitLive: true, liveData: live, ls: JLM });
+    const { page } = r;
+    await typeQ(page, H.n);
+    assert.equal(await rowOf(page, H.u).locator('.l3 .st-h').textContent(), 'שעות שפורסמו לשבת: סגור');
+    assert.equal(await rowOf(page, H.u).locator('.src').count(), 0);
+    await typeQ(page, PP.n);
+    assert.equal(await rowOf(page, PP.u).locator('.l3 .st-h').textContent(), 'שעות שפורסמו לשבת: 17:45–00:00');
+    await done(r);
+  });
+
+  test('Saturday after Shabbat end: normal statuses; Motzei Shabbat opening 30 min after the end counts in "פתוח עכשיו"', async () => {
+    const r = await go('/', { viewport: PHONE, time: SAT1720, waitLive: true, liveData: live, ls: JLM });
+    const { page } = r;
+    await typeQ(page, PP.n);
+    assert.equal(await rowOf(page, PP.u).locator('.l3 [class^="st-"]').textContent(), 'נפתח היום ב־17:45');
+    await typeQ(page, H.n);
+    assert.equal(await rowOf(page, H.u).locator('.l3 [class^="st-"]').textContent(), 'נפתח מחר ב־08:00');
+    await typeQ(page, '');
+    assert.equal(await page.locator('#sbody .st-h').count(), 0, 'no Shabbat line after the end');
+    await done(r);
+    const r2 = await go('/', { viewport: PHONE, time: SAT1750, waitLive: true, liveData: live, ls: JLM });
+    const p2 = r2.page;
+    await typeQ(p2, PP.n);
+    assert.equal(await rowOf(p2, PP.u).locator('.l3 .st-y').textContent(), 'פתוח עד 00:00');
+    await typeQ(p2, '');
+    const nOpen = all.filter(inJlm).filter(p => /[ys]/.test(st(p, SAT1750).s)).length;
+    assert.ok(all.filter(inJlm).some(p => p.u === PP.u && st(p, SAT1750).s === 'y'));
+    assert.equal(await p2.textContent('#cOpenT'), 'פתוח עכשיו · ' + nOpen);
+    await done(r2);
+  });
+
+  test('gate: a released S4-5 app (src check reads only url/chk/hours) accepts src.periods, so old installs keep updating', () => {
+    // okSrc exactly as released in S4-5 (before this change); versions before S4-5 do not check src at all
+    const oldOkSrc = new Function('isObj', 'isStr', `return s => isObj(s)
+      && (s.url === undefined || (isStr(s.url) && /^https:\\/\\/[^\\s<>"'\`]+$/.test(s.url)))
+      && (s.chk === undefined || (isStr(s.chk) && /^20\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/.test(s.chk)))
+      && (s.hours === undefined || isStr(s.hours));`)(v => !!v && typeof v === 'object' && !Array.isArray(v), v => typeof v === 'string');
+    assert.ok(PP.src.periods && PP.src.periods.length === 6);
+    assert.equal(oldOkSrc(PP.src), true);
   });
 });

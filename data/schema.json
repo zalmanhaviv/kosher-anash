@@ -66,7 +66,24 @@
     "note": { "const": "לא מהרשימה של אנ״ש", "description": "Label text approved by the owner (5.12)." },
     "url": { "type": "string", "pattern": "^https://[^\\s<>\"'`]+$", "description": "The business's own site the fields were checked against." },
     "chk": { "type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Day the fields were checked on url, YYYY-MM-DD." },
-    "hours": { "$ref": "#/$defs/text", "minLength": 1, "description": "Opening hours exactly as published on url, as text. Kept for reference: the app does not show it yet, and it is not g.periods (g needs a location and is shown as Google data)." }
+    "hours": { "$ref": "#/$defs/text", "minLength": 1, "description": "Opening hours exactly as published on url, as text. Shown in the card when there are no Google hours (label 'שעות לפי אתר העסק'). Not g.periods (g needs a location and is shown as Google data)." },
+    "periods": {
+     "type": "array",
+     "minItems": 1,
+     "items": { "anyOf": [{ "$ref": "#/$defs/period" }, { "$ref": "#/$defs/motzei" }] },
+     "description": "The same hours as src.hours in a form the app can compute (S4-6): they count in 'open now' when there are no g.periods. Only what can be read from src.hours reliably; a day the site says is closed has no period. Gate: released versions before S4-6 ignore this field (their check of src reads only url, chk, hours)."
+    }
+   }
+  },
+  "motzei": {
+   "type": "object",
+   "description": "A Motzei Shabbat opening relative to Shabbat end as the app computes it (src/logic.js shabbatEnd: chabad.org's 'Shabbat Ends', sun 8.5° below the horizon, for the place's town): open from Shabbat end + plus minutes until close (the next day when not later than the opening; '24:00' = Sunday 00:00).",
+   "required": ["after", "plus", "close"],
+   "additionalProperties": false,
+   "properties": {
+    "after": { "const": "shabbat-end" },
+    "plus": { "type": "integer", "minimum": 0, "maximum": 180, "description": "Minutes after Shabbat end." },
+    "close": { "type": "string", "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$", "description": "Closing time HH:MM, Israel time." }
    }
   },
   "g": {
