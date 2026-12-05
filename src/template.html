@@ -248,6 +248,9 @@ h3.sec-h{margin:0}
    dot. Selected = larger pin. A legend on the map says so (.mlegend) */
 .mkw{cursor:pointer;position:relative;padding:var(--s2)}
 .mkw.top{z-index:5}
+/* town badge 'N מקומות ב<ישוב>': its name label above the nearby place markers, under a selected/hovered one */
+.mkw.tw{z-index:4}
+.mkw.tw .mkl{padding:0 var(--s1);border-radius:var(--r-xs);background:var(--glass-float);text-shadow:none}
 /* marker of the list row under the mouse (desktop, hoverMk) */
 .mkw.hov .mk{scale:var(--mk-hov)}
 .mk{position:relative;width:var(--mk);height:var(--mk);border-radius:50%;border:2px solid var(--pin-ring);box-shadow:var(--sh-mk);display:grid;place-items:center;color:var(--on-k);font:var(--fw-head) var(--fs-mk)/1 var(--font);transition:transform var(--dur-fast)}
@@ -928,7 +931,7 @@ function paint() {
   const townOnly = {};
   for (const r of list) if (!hasLoc(r.p) && r.p.id !== sel) (townOnly[r.p.c] = townOnly[r.p.c] || []).push(r);
   for (const c in townOnly) { const n = townOnly[c].length, ll = cityLL(c); if (n < 2 || !ll || !inView(ll)) continue;
-    putMk('ap:' + c, `<div class="mk ap tw" style="color:var(--brand)" title="${n} מקומות בלי מיקום מדוייק ב${esc(c)}">${n}</div><span class="mkl">${esc(nPl(n) + ' ב' + c)}</span>`, '', [ll.lng, ll.lat], () => {
+    putMk('ap:' + c, `<div class="mk ap tw" style="color:var(--brand)" title="${n} מקומות בלי מיקום מדוייק ב${esc(c)}">${n}</div><span class="mkl">${esc(nPl(n) + ' ב' + c)}</span>`, 'tw', [ll.lng, ll.lat], () => {
       if (!ME && S.city !== c) { S.city = c; sel = null; shown = 40; render(); } // near-me stays near-me
       snap('half'); toast('המקומות בלי מיקום מדוייק מופיעים ברשימה');
     });
