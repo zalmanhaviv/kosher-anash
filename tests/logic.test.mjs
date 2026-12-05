@@ -404,8 +404,9 @@ test('candle lighting matches chabad.org for 11.12.2026 in every town (±1 minut
     assert.equal(statusAt(motzei, wd(5, 18, 30), false, sh(wd(5, 18, 30))).t, 'פתוח עד 23:00');
   });
 
-  test('src.periods with a Motzei Shabbat opening 30 min after Shabbat end (פיצה פלייס, data/pending-places.json)', () => {
-    const P = JSON.parse(readFileSync(new URL('../data/pending-places.json', import.meta.url), 'utf8')).find(p => p.n === 'פיצה פלייס');
+  test('src.periods with a Motzei Shabbat opening 30 min after Shabbat end (פיצה פלייס, data/places.json)', () => {
+    const P = JSON.parse(readFileSync(new URL('../data/places.json', import.meta.url), 'utf8')).find(p => p.u === '4c8a7c6');
+    assert.ok(P && P.n === 'פיצה פלייס' && P.src && P.src.periods, 'פיצה פלייס with src.periods is in the live data');
     const s = t => statusAt(P, t, false, sh(t));
     assert.equal(s(wd(1, 12)).t, 'פתוח עד 23:30');
     assert.equal(s(wd(1, 23, 0)).t, 'נסגר בעוד 30 דק׳');
