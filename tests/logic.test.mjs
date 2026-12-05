@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const code = readFileSync(new URL('../src/logic.js', import.meta.url), 'utf8');
 const ctx = { Intl, Date, Math, String, Number, Object };
-vm.runInNewContext(code + '\n;globalThis.L = { DAYS, IL, hhmm, sunset, candles, NOINFO, statusAt }; globalThis.L2 = { normText, friRanges };', ctx);
+vm.runInNewContext(code + '\n;globalThis.L = { DAYS, IL, hhmm, sunset, candles, NOINFO, statusAt }; globalThis.L2 = { normText, friRanges }; globalThis.L3 = { shabbatEnd, shabbatCtx, periodsOf, dayRanges };', ctx);
 const { IL, hhmm, sunset, candles, NOINFO, statusAt } = ctx.L;
 
 // wall-clock Date: d = 0 Sunday … 6 Saturday, using the week of 22 Nov 2026 (Sunday)
@@ -325,3 +325,108 @@ test('candle lighting matches chabad.org for 11.12.2026 in every town (±1 minut
     assert.ok(Math.abs(toM(got) - toM(t)) <= 1, `${c}: ours ${got} vs chabad.org ${t}`);
   }
 });
+
+// ---- S4-6: Shabbat end (chabad.org 'Shabbat Ends') and the owner's Shabbat display rule (DECISIONS 5.12) ----
+{
+  const { shabbatEnd, shabbatCtx, periodsOf } = ctx.L3;
+  const CITIES = JSON.parse(readFileSync(new URL('../data/cities.json', import.meta.url), 'utf8'));
+  const SE = JSON.parse(readFileSync(new URL('../docs/data/chabad_shabbat_end.json', import.meta.url), 'utf8'));
+  const ll = c => ({ lat: CITIES[c][0], lng: CITIES[c][1] });
+  const toM = s => +s.slice(0, 2) * 60 + +s.slice(3);
+
+  test('Shabbat end = chabad.org within one minute, never earlier (every point of docs/data/chabad_shabbat_end.json)', () => {
+    const pts = [];
+    for (const [c, [d12, d05]] of Object.entries(SE.winter_2026_12_12_and_12_05)) pts.push([c, '2026-12-12', d12], [c, '2026-12-05', d05]);
+    for (const [c, o] of Object.entries(SE.other_dates)) for (const [d, t] of Object.entries(o)) pts.push([c, d, t]);
+    assert.equal(pts.length, 128);
+    const off = [];
+    for (const [c, d, t] of pts) {
+      assert.ok(CITIES[c], c);
+      const [y, m, dd] = d.split('-').map(Number), day = new Date(y, m - 1, dd);
+      assert.equal(day.getDay(), 6, d + ' is a Saturday');
+      const diff = toM(shabbatEnd(ll(c), day)) - toM(t);
+      if (diff < 0 || diff > 1) off.push(`${c} ${d}: ${shabbatEnd(ll(c), day)} vs chabad.org ${t}`);
+    }
+    assert.deepEqual(off, []);
+    // summer time is applied (Israel UTC+3 in June/September)
+    assert.equal(shabbatEnd(ll('צפת'), new Date(2027, 5, 19)).slice(0, 2), '20');
+  });
+
+  // Jerusalem, Friday 4.12.2026: candle lighting 15:54 (40 min, chabad.org); Saturday 5.12: Shabbat end 17:15 (chabad.org 17:14)
+  const JLM = ll('ירושלים');
+  const wd = (d, h, m = 0) => new Date(2026, 11, d, h, m); // December 2026: 4 = Friday, 5 = Saturday, 6 = Sunday
+  const sh = t => shabbatCtx('ירושלים', JLM, t);
+  // Helman-like: Sunday–Thursday 08:00–22:00, Friday 08:00–17:30 (published hours that run into Shabbat)
+  const helman = { g: { periods: [0, 1, 2, 3, 4].map(d => [d, 8, 0, d, 22, 0]).concat([[5, 8, 0, 5, 17, 30]]) } };
+
+  test('Shabbat window of a town: candle lighting Friday → Shabbat end Saturday (week-minutes)', () => {
+    const c = sh(wd(4, 16, 10));
+    assert.equal(hhmm(c.cs - 5 * 1440), '15:54'); assert.equal(hhmm(c.ce - 6 * 1440), '17:15');
+    assert.deepEqual({ ...sh(wd(1, 9)) }, { ...c }, 'any day of the week gives that week\'s Shabbat');
+    assert.equal(shabbatCtx('ירושלים', null, wd(4, 16)), null);
+  });
+
+  test('Friday 16:10 in Jerusalem (after candle lighting): only the published Friday hours, with the doubt note, never open', () => {
+    const st = statusAt(helman, wd(4, 16, 10), false, sh(wd(4, 16, 10)));
+    assert.deepEqual({ ...st }, { s: 'h', t: 'שעות שפורסמו לשישי: 08:00–17:30', r: 2, doubt: true });
+    // a planned time ("מתי?") inside the window is the same
+    assert.equal(statusAt(helman, wd(4, 16, 10), true, sh(wd(4, 16, 10))).s, 'h');
+    // before candle lighting the published hours decide as always (never assumed closed)
+    assert.equal(statusAt(helman, wd(4, 15, 0), false, sh(wd(4, 15, 0))).t, 'פתוח עד 17:30');
+    assert.equal(statusAt(helman, wd(4, 15, 53), false, sh(wd(4, 15, 53))).s, 'y');
+    assert.equal(statusAt(helman, wd(4, 15, 54), false, sh(wd(4, 15, 54))).s, 'h', 'from the candle-lighting minute');
+    // hours that end before candle lighting: shown, no doubt note
+    const early = { g: { periods: [[5, 7, 0, 5, 13, 0]] } };
+    assert.deepEqual({ ...statusAt(early, wd(4, 16, 10), false, sh(wd(4, 16, 10))) }, { s: 'h', t: 'שעות שפורסמו לשישי: 07:00–13:00', r: 2, doubt: false });
+  });
+
+  test('Saturday noon: the published Saturday hours ("סגור" when none), never open/closed; 24 hours gets the doubt note', () => {
+    const t = wd(5, 12);
+    assert.deepEqual({ ...statusAt(helman, t, false, sh(t)) }, { s: 'h', t: 'שעות שפורסמו לשבת: סגור', r: 2, doubt: false });
+    const all24 = { g: { periods: [0, 1, 2, 3, 4, 5, 6].map(d => [d, 0, 0, (d + 1) % 7, 0, 0]) } };
+    assert.deepEqual({ ...statusAt(all24, t, false, sh(t)) }, { s: 'h', t: 'שעות שפורסמו לשבת: 24 שעות', r: 2, doubt: true });
+    // Friday night after midnight is Saturday
+    assert.equal(statusAt(helman, wd(5, 0, 30), false, sh(wd(5, 0, 30))).t, 'שעות שפורסמו לשבת: סגור');
+    // no published hours: unchanged
+    assert.deepEqual({ ...statusAt({}, t, false, sh(t)) }, { s: 'u', t: NOINFO, r: 2 });
+    assert.equal(statusAt({ fri: true }, t, false, sh(t)).t, 'פתוח בליל שישי (לפי המאגר), השעות לא ידועות');
+    // closed for good (Google) is not an opening-hours status: unchanged
+    assert.equal(statusAt({ g: { closed: 'סגור לצמיתות', periods: helman.g.periods } }, t, false, sh(t)).s, 'x');
+  });
+
+  test('Saturday after Shabbat end: everything is normal again', () => {
+    for (const [h, m] of [[17, 15], [17, 20], [21, 0]]) {
+      const t = wd(5, h, m);
+      assert.equal(statusAt(helman, t, false, sh(t)).t, 'נפתח מחר ב־08:00', `${h}:${m}`);
+    }
+    assert.equal(statusAt(helman, wd(5, 17, 14), false, sh(wd(5, 17, 14))).s, 'h', 'one minute before the end');
+    const motzei = { g: { periods: [[6, 18, 0, 6, 23, 0]] } };
+    assert.equal(statusAt(motzei, wd(5, 18, 30), false, sh(wd(5, 18, 30))).t, 'פתוח עד 23:00');
+  });
+
+  test('src.periods with a Motzei Shabbat opening 30 min after Shabbat end (פיצה פלייס, data/pending-places.json)', () => {
+    const P = JSON.parse(readFileSync(new URL('../data/pending-places.json', import.meta.url), 'utf8')).find(p => p.n === 'פיצה פלייס');
+    const s = t => statusAt(P, t, false, sh(t));
+    assert.equal(s(wd(1, 12)).t, 'פתוח עד 23:30');
+    assert.equal(s(wd(1, 23, 0)).t, 'נסגר בעוד 30 דק׳');
+    assert.equal(s(wd(3, 9)).t, 'נפתח היום ב־10:00');
+    assert.equal(s(wd(4, 10)).t, 'סגור עכשיו · נפתח במוצאי שבת ב־17:45', 'Friday closed as published');
+    assert.deepEqual({ ...s(wd(4, 17)) }, { s: 'h', t: 'שעות שפורסמו לשישי: סגור', r: 2, doubt: false });
+    assert.deepEqual({ ...s(wd(5, 12)) }, { s: 'h', t: 'שעות שפורסמו לשבת: 17:45–00:00', r: 2, doubt: false });
+    assert.equal(s(wd(5, 17, 20)).t, 'נפתח היום ב־17:45');
+    assert.equal(s(wd(5, 17, 45)).t, 'פתוח עד 00:00');
+    assert.equal(s(wd(5, 23, 30)).t, 'נסגר בעוד 30 דק׳');
+    assert.equal(s(wd(6, 0, 10)).t, 'נפתח היום ב־10:00');
+    // summer (Jerusalem 19.6.2027: chabad.org 20:30): opens 21:00 or 21:01
+    const su = new Date(2027, 5, 19, 21, 5);
+    assert.equal(statusAt(P, su, false, sh(su)).t, 'פתוח עד 00:00');
+    // without a Shabbat context (no location) the Motzei opening is left out, never guessed
+    assert.equal(periodsOf(P).length, 5);
+    assert.equal(statusAt(P, wd(5, 20), false).t, 'נפתח מחר ב־10:00');
+    // Friday ranges (Friday mode) from src.periods: none (closed on Friday)
+    assert.equal(ctx.L2.friRanges(P).length, 0);
+    assert.deepEqual(Array.from(ctx.L2.friRanges({ src: { periods: [[5, 8, 0, 5, 13, 0]] } }), x => [...x]), [[480, 780]]);
+    // Google's periods win over the site's
+    assert.equal(statusAt({ g: { periods: [[1, 9, 0, 1, 10, 0]] }, src: P.src }, wd(1, 12), false).t, 'סגור עכשיו · נפתח ביום שני ב־09:00');
+  });
+}
