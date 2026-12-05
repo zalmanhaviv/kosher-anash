@@ -958,12 +958,12 @@ describe('S2-1 map-ux', () => {
     const r = await go('/', { viewport: DESK, time: TUE, reduced: true });
     const { page } = r; await mapReady(page);
     await page.click('#fBtn'); await page.waitForSelector('#dlg.on'); await page.selectOption('#fCity', 'קריית מלאכי'); await page.keyboard.press('Escape');
-    await page.waitForFunction(() => [...document.querySelectorAll('#map .mk.ap')].some(e => e.textContent.trim() === '2'), null, { timeout: 8000 });
-    const lbl = await page.$$eval('#map .mkw', a => a.map(x => x.textContent));
-    assert.ok(lbl.some(t => t.includes('2 מקומות בקריית מלאכי')), 'town badge label');
-    assert.deepEqual(await page.$$eval('#map .mkw.tw', a => a.map(w => [getComputedStyle(w).zIndex, getComputedStyle(w.querySelector('.mkl')).backgroundColor !== 'rgba(0, 0, 0, 0)'])), [['4', true]], 'S4-1: the town label sits above nearby markers, on a backing');
     const townOnly = DATA.filter(p => p.c === 'קריית מלאכי' && !(p.g && p.g.loc) && p.k.startsWith('מסעדה'));
-    assert.equal(townOnly.length, 2);
+    const nTown = String(townOnly.length); assert.ok(townOnly.length >= 2, 'the data has town-only places in קריית מלאכי');
+    await page.waitForFunction(n => [...document.querySelectorAll('#map .mk.ap')].some(e => e.textContent.trim() === n), nTown, { timeout: 8000 });
+    const lbl = await page.$$eval('#map .mkw', a => a.map(x => x.textContent));
+    assert.ok(lbl.some(t => t.includes(nTown + ' מקומות בקריית מלאכי')), 'town badge label');
+    assert.deepEqual(await page.$$eval('#map .mkw.tw', a => a.map(w => [getComputedStyle(w).zIndex, getComputedStyle(w.querySelector('.mkl')).backgroundColor !== 'rgba(0, 0, 0, 0)'])), [['4', true]], 'S4-1: the town label sits above nearby markers, on a backing');
     await page.evaluate(() => document.querySelectorAll('#map .maplibregl-marker').forEach(m => { m.__keep = 1; }));
     await page.focus('#map canvas'); await page.keyboard.press('ArrowUp'); await page.waitForTimeout(600);
     const kept = await page.evaluate(() => { const a = [...document.querySelectorAll('#map .maplibregl-marker')]; return [a.filter(m => m.__keep).length, a.length]; });
