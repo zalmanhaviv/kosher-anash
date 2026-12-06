@@ -1645,7 +1645,7 @@ describe('S4-6 Shabbat window: published hours only, no open/closed status', () 
     const view = all.filter(inJlm).filter(p => !/[nx]/.test(st(p, FRI1610).s));
     const nH = view.filter(p => st(p, FRI1610).s === 'h').length, nU = view.filter(p => st(p, FRI1610).s === 'u').length;
     assert.ok(nH > 0 && nU > 0);
-    await page.waitForFunction(t => document.getElementById('sSub').textContent === t, `אין מקומות פתוחים כרגע · ${nH} עם שעות שפורסמו · ${nU} בלי מידע על שעות`, { timeout: 5000 })
+    await page.waitForFunction(t => document.getElementById('sSub').textContent === t, `בשבת לא מוצג ״פתוח עכשיו״ · ${nH} עם שעות שפורסמו · ${nU} בלי מידע על שעות`, { timeout: 5000 })
       .catch(async () => assert.fail('header: ' + await sub(page)));
     assert.equal(await page.textContent('#cOpenT'), 'פתוח עכשיו');
     const mode = await mapReady(page);
