@@ -10,6 +10,8 @@ Run: python3 scripts/validate.py
    duplicates, 'javascript:' in text.
    Rejected Google matches (data/google-rejects.json): a place may never again carry the
    location or phone of a Google listing the owner rejected for it (rejected_match()).
+   Catering / event halls (k or f with קייטרינג/אולם/אירועים) may not carry Google hours that are
+   open 24h on any day (event_24h_blocked(), owner decision 6.12).
    Owner-reviewed flags (data/reviewed.json): ids must exist, each (u, flag) once; a warning
    when the flag no longer applies. Decision 'keep' leaves the review queue but keeps g.q and
    the app note. Decision 'ok' (owner confirmed the data is correct) also drops the flag from
@@ -189,6 +191,21 @@ def shared_groups(places):
                 found.append((kind, key, idx))
     return found
 
+# Catering and event halls (owner decision 6.12, S4-10): Google's "open 24 hours" on such a place is
+# a generic setting, not opening hours, and would show it as open now at night. Their Google hours
+# were removed, and hours that are 24h on any day may never be attached to them again.
+EVENT_WORDS = ('קייטרינג', 'אולם', 'אירועים')
+
+def is_event_place(p):
+    """Catering / event hall by the booklet type (k) or food field (f)."""
+    return any(w in (p.get(f) or '') for f in ('k', 'f') for w in EVENT_WORDS)
+
+def event_24h_blocked(p, g=None):
+    """True if Google hours g (default p['g']) may not be attached to place p: a catering / event hall
+    whose hours are open 24 hours on any day. Any script that adds Google hours must call this and
+    drop periods/week (keep location and phone) when it returns True."""
+    return is_event_place(p) and bool(days_24h(g if g is not None else p.get('g')))
+
 def quality(places):
     """{index: [codes]} computed from the data, in FLAG_ORDER."""
     q = collections.defaultdict(set)
@@ -310,6 +327,9 @@ def check(places, cities, meta=None, rejects=None, reviewed=None):
             errors.append(f"{tag}: g has loc but no prec")
         if g.get('src') == 'osm' and g.get('prec') not in ('house', 'street'):
             errors.append(f"{tag}: an OSM location must have prec 'house' or 'street'")
+        if event_24h_blocked(p):
+            errors.append(f"{tag} [{u}]: catering / event hall with Google hours open 24h ({p.get('k')}) – "
+                          "remove g.periods and g.week, keep location and phone (owner decision 6.12, data/README.md)")
     # rejected Google matches
     if isinstance(rejects, list) and all(isinstance(r, dict) for r in rejects):
         known = {p.get('u') for p in places}
