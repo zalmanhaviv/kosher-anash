@@ -160,3 +160,10 @@ visual: עודכן בסיס אחד – `phone-light-near-legend` (מכוון: ה
 בדיקות: validate 0 שגיאות (76 אזהרות), flags --check 0, contrast עובר, build --dev עובר, build.test+i18n 14/14, logic 42/43 (נכשלת רק הבדיקה שקוראת את פיצה פלייס מ-`pending-places.json`; עם `places.json` – עוברת בשלושה אזורי זמן), e2e 119/125 – 6 הכישלונות כולם בבדיקות שמניחות שפיצה פלייס ב-`pending-places.json` ולא ב-DATA (בקשה ל-qa).
 סיכונים: CI של ה-branch אדום (logic + e2e) עד תיקון הבדיקות ב-qa; אסור למזג לפני כן בלי החלטת המתאם. גרסאות ישנות דוחות את העדכון.
 פתוח: תיקון הבדיקות (qa); גיאוקוד לפיצהלנד ולפיצה פלייס (workflow `geocode`).
+
+## S4-9 data (6.12) – branch `coord/shabbat-header` (נדחף, בלי PR, בלי deploy)
+בוצע: (0) commit של המתאם "Shabbat list header wording (owner 6.12)" (template, e2e, DECISIONS) כפי שהיה בעותק העבודה. (1) `reviewed.json` מקבל `decision:"ok"` (+ `fp` חובה = `flag_fp()`): הבעלים אישר שהנתון נכון → `flags.py` מוריד את הסימון מ-`g.q` (פונקציות חדשות ב-`validate.py`: `flag_fp`, `confirmed_ok`, `effective_quality`). אם הנתונים שמאחורי הסימון משתנים – הסימון חוזר ו-validate מתריע. `schema.json`, `review_queue.py` בהתאם. (2) קבוצה 4 שורות 1–9 (`hours-24h`) נרשמו `ok`; `hours-24h` ב-`g.q` 12→3; התור 100→91. שורות 10–11 (עוגיות הזהב, שי מוגרבי) – בלי שינוי. (3) `meta.rev` 7→8. (4) e2e: בדיקת "24h" ל-`347ac19` – בנתונים האמיתיים בלי הערה; ההערה נבדקת עם אותו מקום + `g.q` דרך הנתונים החיים. (5) REQUESTS שורה 61 – טופל; `data/README.md` – נוסח `pending-places.json` (הוסר ב-S4-8).
+קבצים: `data/reviewed.json`, `data/places.json` (רק `g.q` ב-9 מקומות), `data/meta.json`, `data/schema.json`, `data/review-queue.md`, `data/README.md`, `scripts/validate.py`, `scripts/data/flags.py`, `scripts/data/review_queue.py`, `tests/e2e/app.e2e.mjs`, `docs/data/review-log.md`, CHANGELOG, HANDOFF, REQUESTS.
+בדיקות: ראו דוח המשימה (validate 0 שגיאות, flags --check 0, logic 43/43 ×3 אזורי זמן, build --dev, build.test+i18n, e2e).
+סיכונים: גרסה מותקנת של האפליקציה מתעלמת משדות לא מוכרים ב-`reviewed.json` (לא נטען בלקוח) – אין השפעה על השער; `g.q` פשוט קצר יותר.
+פתוח: קבוצה 4 שורות 10–11 (החלטת הבעלים).
