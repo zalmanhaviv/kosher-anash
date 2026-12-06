@@ -64,6 +64,9 @@ test('"Thursday night" in the source list is not treated as open', () => {
 test('closed by Google wins over hours', () => {
   const p = { g: { closed: 'סגור לצמיתות', periods: [[1, 0, 0, 1, 23, 59]] } };
   assert.equal(statusAt(p, at(1, 12), false).s, 'x');
+  // wording (owner decision 6.12, S4-11): Google's 'closed permanently' is shown as unverified
+  assert.equal(statusAt(p, at(1, 12), false).t, 'לפי גוגל המקום נסגר – לא אומת');
+  assert.equal(statusAt({ g: { closed: 'סגור זמנית' } }, at(1, 12), false).t, 'סגור זמנית (לפי גוגל)');
 });
 
 test('Israel time is used whatever the device time zone', () => {
