@@ -438,6 +438,19 @@ describe('deep links', () => {
     assert.ok(await r2.page.isVisible('#sbody .item'));
     await done(r2);
   });
+  test('S4-11 merged duplicates: the removed id (aka) opens the kept card; Google "closed permanently" reads as unverified', async () => {
+    // owner decisions 6.12 (group 15): מטעמים 2009c5f -> 946fa84, פיצה מילוס c2368502 -> c236850
+    for (const [old, keep] of [['2009c5f', '946fa84'], ['c2368502', 'c236850']]) {
+      assert.ok(!DATA.some(p => p.u === old) && DATA.find(p => p.u === keep).aka.includes(old), 'data: ' + old + ' merged into ' + keep);
+      const r = await go('/?p=' + old, { viewport: PHONE, time: TUE });
+      assert.equal(await r.page.textContent('.det h3'), DATA.find(p => p.u === keep).n);
+      if (keep === 'c236850') {
+        assert.equal(await r.page.textContent('.det .row .st-x'), 'לפי גוגל המקום נסגר – לא אומת');
+        assert.doesNotMatch(await r.page.textContent('.det'), /נסגר לצמיתות/);
+      }
+      await done(r);
+    }
+  });
   test('?open=1 turns on פתוח עכשיו', async () => {
     const r = await go('/?open=1', { viewport: PHONE, time: TUE });
     assert.equal(await r.page.getAttribute('#cOpen', 'aria-pressed'), 'true');

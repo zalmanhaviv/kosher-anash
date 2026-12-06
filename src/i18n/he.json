@@ -269,7 +269,7 @@
     "night_next": "למחרת בלילה",
     "night_day": "יום {day} בלילה",
     "fri_night_only": "פתוח בליל שישי (לפי המאגר), השעות לא ידועות",
-    "closed_perm": "נסגר לצמיתות (לפי גוגל)",
+    "closed_perm": "לפי גוגל המקום נסגר – לא אומת",
     "closed_temp": "סגור זמנית (לפי גוגל)",
     "friday_prefix": "בשישי {list}",
     "shabbat_food": "אוכל לשבת · {label}"

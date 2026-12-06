@@ -119,7 +119,8 @@ function shabbatHours(per, now, sh) {
 // place's town (optional): inside its Shabbat window only the published hours are told (shabbatHours); it also resolves
 // Motzei Shabbat openings of src.periods and names an opening after Shabbat end 'במוצאי שבת'.
 function statusAt(p, now, planned, sh) {
-  if (p.g && p.g.closed) return { s:'x', t: p.g.closed === 'סגור לצמיתות' ? 'נסגר לצמיתות (לפי גוגל)' : 'סגור זמנית (לפי גוגל)', r:4 };
+  // Google 'closed permanently' is not verified by us (owner decision 6.12, S4-11): say so in the card
+  if (p.g && p.g.closed) return { s:'x', t: p.g.closed === 'סגור לצמיתות' ? 'לפי גוגל המקום נסגר – לא אומת' : 'סגור זמנית (לפי גוגל)', r:4 };
   const wm = now.getDay()*1440 + now.getHours()*60 + now.getMinutes(), early = now.getHours() < 6, per = periodsOf(p, sh);
   if (sh && per.length && wm >= sh.cs && wm < sh.ce) return shabbatHours(per, now, sh);
   if (per.length) {
