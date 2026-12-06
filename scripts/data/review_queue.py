@@ -2,13 +2,14 @@
 """Builds data/review-queue.md – the owner's manual-check list – from the data itself:
 quality flags (g.q rules in scripts/validate.py), duplicate records, food types not stated in the
 source, and the geocoding status (scripts/data/geocode.py, offline – reads the cache only).
-Flags the owner already reviewed (data/reviewed.json, decision 'keep') are left out; they keep g.q.
+Flags the owner already reviewed (data/reviewed.json) are left out: 'keep' keeps g.q and the app note,
+'ok' (confirmed correct, data unchanged since – fp) is also dropped from g.q by flags.py.
 Run: python3 scripts/data/review_queue.py      (rewrite after every data change)"""
 import json, sys, pathlib, collections, urllib.parse
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/data'))
-from validate import quality, shared_groups, days_24h, load_rejects, load_reviewed, reviewed_set  # noqa: E402
+from validate import quality, shared_groups, days_24h, load_rejects, load_reviewed, reviewed_set, confirmed_ok  # noqa: E402
 import geocode  # noqa: E402
 
 DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
@@ -32,8 +33,9 @@ def main():
     cities = json.loads((ROOT / 'data/cities.json').read_text(encoding='utf-8'))
     q_all = quality(places)
     reviewed = load_reviewed()
-    done = reviewed_set(reviewed)
-    # flags the owner reviewed ('keep') leave the queue; g.q and the in-app note stay
+    done = reviewed_set(reviewed) | confirmed_ok(places, reviewed)
+    # flags the owner reviewed leave the queue: 'keep' keeps g.q and the in-app note, 'ok' drops both
+    # ('ok' whose data changed since – fp – is not in done and comes back here)
     q = {i: [c for c in cs if (places[i]['u'], c) not in done] for i, cs in q_all.items()}
     geo = geocode.run(places, cities, json.loads(geocode.CACHE.read_text(encoding='utf-8')) if geocode.CACHE.exists() else {})
     geo_by_u = {r[1]['u']: r for r in geo}
@@ -47,7 +49,14 @@ def main():
     w('')
     counts = collections.Counter(c for cs in q.values() for c in cs)
     if reviewed:
-        w(f'נבדקו בידי הבעלים ונשארים כמו שהם (`data/reviewed.json`, לא מופיעים כאן): {len(reviewed)} סימונים ב-{len({r["u"] for r in reviewed})} מקומות. הסימון ב-`g.q` וההערה באפליקציה נשארים.')
+        keep = [r for r in reviewed if r.get('decision') == 'keep']
+        ok = [r for r in reviewed if r.get('decision') == 'ok']
+        line = 'נבדקו בידי הבעלים (`data/reviewed.json`, לא מופיעים כאן):'
+        if keep:
+            line += f' {len(keep)} סימונים ב-{len({r["u"] for r in keep})} מקומות נשארים כמו שהם – הסימון ב-`g.q` וההערה באפליקציה נשארים.'
+        if ok:
+            line += f' {len(ok)} סימונים ב-{len({r["u"] for r in ok})} מקומות אושרו כנכונים – הסימון ירד מ-`g.q` וההערה לא מוצגת (חוזר אם הנתונים ישתנו).'
+        w(line)
         w('')
     rows_total = 0
 

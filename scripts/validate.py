@@ -11,11 +11,14 @@ Run: python3 scripts/validate.py
    Rejected Google matches (data/google-rejects.json): a place may never again carry the
    location or phone of a Google listing the owner rejected for it (rejected_match()).
    Owner-reviewed flags (data/reviewed.json): ids must exist, each (u, flag) once; a warning
-   when the flag no longer applies. They leave the review queue but keep g.q and the app note.
+   when the flag no longer applies. Decision 'keep' leaves the review queue but keeps g.q and
+   the app note. Decision 'ok' (owner confirmed the data is correct) also drops the flag from
+   g.q, as long as the data behind it is unchanged (fp, see flag_fp()); if it changed, the
+   flag comes back and a warning asks for a new review.
 3. Quality flags (g.q, see data/README.md): computed here with the same rules that
    scripts/data/flags.py writes. Flagged places are listed as warnings, and a warning is
    raised when the data changed and a computed flag is missing from g.q (or no longer applies)."""
-import json, sys, re, pathlib, collections
+import json, sys, re, pathlib, collections, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- schema
@@ -215,6 +218,38 @@ def reviewed_set(reviewed):
     """{(u, flag)} the owner reviewed (decision 'keep')."""
     return {(r['u'], r['flag']) for r in reviewed or [] if isinstance(r, dict) and r.get('decision') == 'keep'}
 
+def flag_fp(p, flag):
+    """Fingerprint of the data behind a flag (8 hex). An 'ok' entry in reviewed.json stores it;
+    when the data changes the fingerprint changes and the flag comes back."""
+    g = p.get('g') or {}
+    if flag in ('hours-shabbat', 'hours-24h'):
+        data = g.get('periods') or []
+    elif flag == 'approx-loc':
+        data = [g.get('loc'), g.get('prec')]
+    else:  # shared-google
+        data = [g.get('loc'), norm_phone(g.get('phone'))]
+    return hashlib.sha1(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()[:8]
+
+def confirmed_ok(places, reviewed):
+    """{(u, flag)} the owner confirmed correct (decision 'ok') whose data is unchanged since (fp)."""
+    byu = {p.get('u'): p for p in places if isinstance(p, dict)}
+    out = set()
+    for r in reviewed or []:
+        if isinstance(r, dict) and r.get('decision') == 'ok' and r.get('u') in byu \
+                and r.get('fp') == flag_fp(byu[r['u']], r.get('flag')):
+            out.add((r['u'], r['flag']))
+    return out
+
+def effective_quality(places, reviewed):
+    """quality() without the flags the owner confirmed correct ('ok') – what g.q must hold."""
+    ok = confirmed_ok(places, reviewed)
+    out = {}
+    for i, cs in quality(places).items():
+        keep = [c for c in cs if (places[i].get('u'), c) not in ok]
+        if keep:
+            out[i] = keep
+    return out
+
 def rejected_match(p, rejects):
     """The reject entry whose Google listing (same location to 5 decimals, or same phone) is again
     attached to place p, else None. OSM locations (g.src) are not Google and never match.
@@ -289,6 +324,7 @@ def check(places, cities, meta=None, rejects=None, reviewed=None):
                 errors.append(f"#{i} {p.get('n', '?')} [{p.get('u')}]: g has the Google match rejected by {r['by']} ({r['why']}) – remove it")
     # quality flags
     computed = quality(places)
+    eff = effective_quality(places, reviewed) if isinstance(reviewed, list) else computed
     if isinstance(reviewed, list) and all(isinstance(r, dict) for r in reviewed):
         idx = {p.get('u'): i for i, p in enumerate(places)}
         seen_rv = set()
@@ -302,12 +338,19 @@ def check(places, cities, meta=None, rejects=None, reviewed=None):
             seen_rv.add(key)
             if r.get('flag') not in computed.get(idx[r['u']], []):
                 warnings.append(f"reviewed.json: {r.get('n')} [{r['u']}] flag {r.get('flag')!r} no longer applies – the entry can be removed")
+            if r.get('decision') == 'ok':
+                if 'fp' not in r:
+                    errors.append(f"reviewed.json: {r.get('n')} [{r['u']}] decision 'ok' needs fp (flag_fp() of the data the owner confirmed)")
+                elif r.get('flag') in computed.get(idx[r['u']], []) and r['fp'] != flag_fp(places[idx[r['u']]], r.get('flag')):
+                    warnings.append(f"reviewed.json: {r.get('n')} [{r['u']}] the data behind {r.get('flag')!r} changed since the owner confirmed it – the flag is back in g.q; review again")
+            elif 'fp' in r:
+                errors.append(f"reviewed.json: {r.get('n')} [{r['u']}] fp is only for decision 'ok'")
     for i, p in enumerate(places):
         stored = set((p.get('g') or {}).get('q') or [])
-        want = set(computed.get(i, []))
+        want = set(eff.get(i, []))
         tag = f"#{i} {p.get('n', '?')} ({p.get('c', '?')}) [{p.get('u', '?')}]"
         if want:
-            warnings.append(f"flag {','.join(computed[i])}: {tag}")
+            warnings.append(f"flag {','.join(eff[i])}: {tag}")
         if want - stored:
             warnings.append(f"{tag}: new quality flag(s) {sorted(want - stored)} not in g.q – run python3 scripts/data/flags.py and review")
         if (stored & AUTO_FLAGS) - want:
@@ -325,8 +368,11 @@ def main():
         sys.exit(1)
     for w in warnings: print('warning:', w)
     for e in errors: print('ERROR:', e)
-    counts = collections.Counter(c for cs in quality(places).values() for c in cs)
-    print('quality flags: ' + ', '.join(f'{c} {counts[c]}' for c in FLAG_ORDER) + f'; owner-reviewed (data/reviewed.json): {len(load_reviewed())}')
+    reviewed = load_reviewed()
+    counts = collections.Counter(c for cs in effective_quality(places, reviewed).values() for c in cs)
+    dec = collections.Counter(r.get('decision') for r in reviewed if isinstance(r, dict))
+    print('quality flags (g.q): ' + ', '.join(f'{c} {counts[c]}' for c in FLAG_ORDER)
+          + f"; owner-reviewed (data/reviewed.json): {len(reviewed)} (keep {dec['keep']}, ok {dec['ok']} – confirmed correct, not in g.q: {len(confirmed_ok(places, reviewed))})")
     print(f"{len(places)} places, {len(errors)} errors, {len(warnings)} warnings")
     sys.exit(1 if errors else 0)
 
