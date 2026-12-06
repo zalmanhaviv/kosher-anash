@@ -53,7 +53,12 @@
     },
     "fri": { "type": "boolean", "description": "Booklet says 'open Thursday night' (ליל שישי). No hours are known from it." },
     "g": { "$ref": "#/$defs/g" },
-    "src": { "$ref": "#/$defs/src" }
+    "src": { "$ref": "#/$defs/src" },
+    "aka": {
+     "type": "array", "minItems": 1, "uniqueItems": true,
+     "items": { "type": "string", "pattern": "^[0-9a-f]{7,8}$" },
+     "description": "Ids of places merged into this one with the owner's approval (duplicates). The app opens old shared links (?p=) and favourites by them (byU). An alias is never a live id, never this place's own id, and belongs to one place only (validate.py, app gate okSet)."
+    }
    }
   },
   "src": {
@@ -179,7 +184,7 @@
      "u": { "type": "string", "pattern": "^[0-9a-f]{7,8}$", "description": "Place id (must exist in places.json)." },
      "n": { "$ref": "#/$defs/text", "minLength": 1, "description": "Place name, for reading only." },
      "c": { "$ref": "#/$defs/text", "minLength": 1, "description": "Town, for reading only." },
-     "scope": { "enum": ["all", "loc"], "description": "What was rejected. all (default when missing) = everything that came from the match; loc = only the location (the owner kept the phone and hours). With loc, phone is not given." },
+     "scope": { "enum": ["all", "loc", "phone"], "description": "What was rejected. all (default when missing) = everything that came from the match; loc = only the location (the owner kept the phone and hours). With loc, phone is not given. phone = only the phone (the owner kept the location, hours and closed status); phone is required, and only the phone is checked against g." },
      "loc": { "$ref": "#/$defs/g/properties/loc", "description": "Location of the rejected Google listing." },
      "phone": { "$ref": "#/$defs/phone", "description": "Phone of the rejected Google listing (missing if the listing had none, or with scope loc)." },
      "chk": { "$ref": "#/$defs/g/properties/chk", "description": "Month the rejected match had been collected." },

@@ -9,7 +9,9 @@ Run: python3 scripts/validate.py
 2. Cross-record checks that a schema cannot express: unique ids, town in cities.json,
    duplicates, 'javascript:' in text.
    Rejected Google matches (data/google-rejects.json): a place may never again carry the
-   location or phone of a Google listing the owner rejected for it (rejected_match()).
+   location or phone of a Google listing the owner rejected for it (rejected_match(); with
+   scope 'loc' only the location, with scope 'phone' only the phone).
+   aka (ids of merged duplicates): never a live id, and an alias of one place only.
    Catering / event halls (k or f with קייטרינג/אולם/אירועים) may not carry Google hours that are
    open 24h on any day (event_24h_blocked(), owner decision 6.12).
    Owner-reviewed flags (data/reviewed.json): ids must exist, each (u, flag) once; a warning
@@ -278,7 +280,8 @@ def rejected_match(p, rejects):
         if r.get('u') != p.get('u'):
             continue
         loc = g.get('loc')
-        if loc and (round(loc['lat'], 5), round(loc['lng'], 5)) == (round(r['loc']['lat'], 5), round(r['loc']['lng'], 5)):
+        # scope 'phone': the owner kept the location (and hours, closed) – only the phone may not come back
+        if r.get('scope') != 'phone' and loc and (round(loc['lat'], 5), round(loc['lng'], 5)) == (round(r['loc']['lat'], 5), round(r['loc']['lng'], 5)):
             return r
         if g.get('phone') and norm_phone(g['phone']) == norm_phone(r.get('phone')):
             return r
@@ -330,6 +333,16 @@ def check(places, cities, meta=None, rejects=None, reviewed=None):
         if event_24h_blocked(p):
             errors.append(f"{tag} [{u}]: catering / event hall with Google hours open 24h ({p.get('k')}) – "
                           "remove g.periods and g.week, keep location and phone (owner decision 6.12, data/README.md)")
+    # aka: ids of merged duplicates (owner approval) – never a live id, never twice (same rule as the app gate okSet)
+    live = {p.get('u') for p in places}
+    aka_owner = {}
+    for i, p in enumerate(places):
+        for x in p.get('aka') or []:
+            if x in live:
+                errors.append(f"#{i} {p.get('n', '?')} [{p.get('u')}]: aka {x!r} is a live id – an alias must be the id of a removed place")
+            if x in aka_owner and aka_owner[x] != p.get('u'):
+                errors.append(f"#{i} {p.get('n', '?')} [{p.get('u')}]: aka {x!r} is also an alias of {aka_owner[x]}")
+            aka_owner[x] = p.get('u')
     # rejected Google matches
     if isinstance(rejects, list) and all(isinstance(r, dict) for r in rejects):
         known = {p.get('u') for p in places}
@@ -338,6 +351,8 @@ def check(places, cities, meta=None, rejects=None, reviewed=None):
                 errors.append(f"google-rejects.json: id {r.get('u')!r} is not in places.json")
             if r.get('scope') == 'loc' and 'phone' in r:
                 errors.append(f"google-rejects.json: {r.get('u')!r} has scope 'loc' but also a phone – with scope loc the phone was kept")
+            if r.get('scope') == 'phone' and 'phone' not in r:
+                errors.append(f"google-rejects.json: {r.get('u')!r} has scope 'phone' but no phone")
         for i, p in enumerate(places):
             r = rejected_match(p, rejects)
             if r:
