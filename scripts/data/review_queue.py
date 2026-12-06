@@ -73,10 +73,12 @@ def main():
             p = byu.get(r['u'])
             if not p:
                 continue
+            g = p.get('g') or {}
+            hrs = 'השעות נשארו' if g.get('periods') else 'השעות הוסרו (או לא היו)'
             if r.get('scope') == 'loc':
-                left = 'הוסר רק המיקום (הטלפון והשעות נשארו). במרכז הישוב עד גיאוקוד לפי הכתובת'
+                left = f'הוסר המיקום; הטלפון נשאר, {hrs}. במרכז הישוב עד גיאוקוד לפי הכתובת'
             elif r.get('scope') == 'phone':
-                left = 'הוסר רק הטלפון של גוגל (המיקום, השעות וסטטוס הסגירה נשארו). לאמת בהזדמנות את הטלפון של העסק'
+                left = f'הוסר הטלפון של גוגל; המיקום נשאר, {hrs}' + ('. "' + g['closed'] + '" של גוגל נשאר' if g.get('closed') else '') + '. לאמת בהזדמנות את הטלפון של העסק'
             elif (p.get('g') or {}).get('loc'):
                 left = 'יש מיקום חדש (' + ('OSM' if p['g'].get('src') else 'גוגל') + '). לאתר שעות וטלפון שפורסמו לעסק הנכון'
             elif (p.get('s') or '').strip():
@@ -116,7 +118,7 @@ def main():
     w('')
 
     # 3. shared Google matches
-    groups = shared_groups(places)
+    groups = [x for x in shared_groups(places) if not all((places[j]['u'], 'shared-google') in done for j in x[2])]
     w(f'## 3. התאמת גוגל משותפת (`shared-google`) – {counts["shared-google"]} מקומות ב-{len(groups)} קבוצות')
     w('')
     w('אותו מיקום גוגל (ברמת עסק/בניין) או אותו טלפון אצל מקומות בכתובות שונות. ייתכן שגוגל התאים כמה סניפים לאותו עסק, ואז השעות והטלפון של סניף אחד שגויים. טלפון מרכזי של רשת (1-700) יכול להיות תקין – אז מספיק לוודא שהשעות של כל סניף נכונות.')

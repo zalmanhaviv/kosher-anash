@@ -12,6 +12,8 @@ Run: python3 scripts/validate.py
    location or phone of a Google listing the owner rejected for it (rejected_match(); with
    scope 'loc' only the location, with scope 'phone' only the phone).
    aka (ids of merged duplicates): never a live id, and an alias of one place only.
+   warn (owner note shown as written in the row and card, S4-12): text only, checked by the schema
+   (no < > `, at most 120 characters).
    Catering / event halls (k or f with קייטרינג/אולם/אירועים) may not carry Google hours that are
    open 24h on any day (event_24h_blocked(), owner decision 6.12).
    Owner-reviewed flags (data/reviewed.json): ids must exist, each (u, flag) once; a warning
@@ -26,7 +28,7 @@ import json, sys, re, pathlib, collections, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- schema
-SUPPORTED = {'$ref', 'anyOf', 'type', 'enum', 'const', 'pattern', 'minLength', 'minimum', 'maximum',
+SUPPORTED = {'$ref', 'anyOf', 'type', 'enum', 'const', 'pattern', 'minLength', 'maxLength', 'minimum', 'maximum',
              'required', 'properties', 'additionalProperties', 'propertyNames', 'items', 'prefixItems',
              'minItems', 'maxItems', 'uniqueItems'}
 ANNOTATIONS = {'$schema', '$id', '$defs', '$comment', 'title', 'description', 'x-codes'}
@@ -74,6 +76,8 @@ def schema_errors(value, schema, root, path='$'):
     if isinstance(value, str):
         if 'minLength' in schema and len(value.strip()) < schema['minLength']:
             out.append(f'{path}: must not be empty')
+        if 'maxLength' in schema and len(value) > schema['maxLength']:
+            out.append(f'{path}: longer than {schema["maxLength"]} characters')
         if 'pattern' in schema and not re.search(schema['pattern'], value):
             out.append(f'{path}: {value!r} does not match {schema["pattern"]}')
     if TYPES_PY['number'](value):

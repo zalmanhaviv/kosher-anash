@@ -3,7 +3,7 @@
     "lang": "en",
     "dir": "ltr",
     "status": "Skeleton: same keys as he.json, values empty = not translated. Not wired. Before translating: owner decision on English names (אנ״ש, kashrut group labels); data values stay Hebrew (see he.json _meta.not_here).",
-    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address"
+    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address, {note} owner note from the data (p.warn, shown as written – not app wording)"
   },
   "app": {
     "name": "",
@@ -101,7 +101,8 @@
     "install_title": "",
     "install_text": "",
     "similar_suffix": "",
-    "not_anash": ""
+    "not_anash": "",
+    "owner_note": ""
   },
   "empty": {
     "none": "",
@@ -143,6 +144,7 @@
     "src_stale": "",
     "src_verify": "",
     "doubt": "",
+    "owner_note": "",
     "src_site": "",
     "src_site_link": "",
     "src_site_link_aria": "",

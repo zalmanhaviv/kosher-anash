@@ -451,6 +451,26 @@ describe('deep links', () => {
       await done(r);
     }
   });
+  test('S4-12 owner note (p.warn): muted line in the card and the row, shown as written and escaped; status unchanged', async () => {
+    // owner decision 6.12: גלי תמר (87bc533) carries 'ייתכן שהמקום סגור – לא אומת' until it is verified by phone
+    const gt = DATA.find(p => p.u === '87bc533');
+    assert.equal(gt.warn, 'ייתכן שהמקום סגור – לא אומת');
+    const r = await go('/?p=87bc533', { viewport: PHONE, time: TUE });
+    assert.equal(await r.page.textContent('.det .pwarn'), gt.warn);
+    assert.equal(await r.page.textContent('.det .row [class^="st-"]'), st(gt, TUE).t, 'status as without the note');
+    await done(r);
+    // through the live-data path (the gate ignores the field's content; the app escapes it): a restaurant with a note
+    const places = structuredClone(DATA), x = places.find(p => p.u === '347ac19');
+    x.warn = '<img src=x onerror="window.__xss=1"> הערה';
+    const r2 = await go('/', { viewport: PHONE, time: TUE_NIGHT, waitLive: true, liveData: { places, meta: { ...META, rev: META.rev + 1 } } });
+    await typeQ(r2.page, 'חלב חיטים מירון');
+    assert.equal(await r2.page.textContent('#sbody .item .pwarn'), x.warn);
+    assert.equal(await r2.page.textContent('#sbody .item .l3 [class^="st-"]'), st(DATA.find(p => p.u === '347ac19'), TUE_NIGHT).t);
+    await r2.page.click('#sbody .item'); await r2.page.waitForSelector('.det');
+    assert.equal(await r2.page.textContent('.det .pwarn'), x.warn);
+    assert.equal(await r2.page.evaluate(() => window.__xss), undefined, 'the note is escaped');
+    await done(r2);
+  });
   test('?open=1 turns on פתוח עכשיו', async () => {
     const r = await go('/?open=1', { viewport: PHONE, time: TUE });
     assert.equal(await r.page.getAttribute('#cOpen', 'aria-pressed'), 'true');
