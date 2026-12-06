@@ -3,7 +3,7 @@
     "lang": "he",
     "dir": "rtl",
     "status": "S3-1: extracted from src/template.html and src/logic.js (main 546399e). Not wired: the app still uses its own literals. Source of truth for wording stays docs/terms.md. S3-2: the proposed a11y.* strings are in the app now and moved to their sections (app, map, buttons, list, footer, statement). S3-3: statement updated (font-size setting and 400% chip row fixed); \"אין טלפון\" is now plain text in the card.",
-    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address",
+    "placeholders": "{n} number, {town} town name, {time} HH:MM, {day} day word, {date} formatted date, {month} month name, {year} year, {q} search text, {phone} phone, {label} option label, {list} town list, {count} result count, {email} e-mail address, {note} owner note from the data (p.warn, shown as written – not app wording)",
     "not_here": "Data values are never translated: kashrut body (p.h), place names, streets, towns, food/kind values used as filter keys (data/schema.json)."
   },
   "app": {
@@ -102,7 +102,8 @@
     "install_title": "להוסיף למסך הבית?",
     "install_text": "נפתח מהר, גם כשהקליטה חלשה.",
     "similar_suffix": " · תוצאות דומות",
-    "not_anash": "לא מהרשימה של אנ״ש"
+    "not_anash": "לא מהרשימה של אנ״ש",
+    "owner_note": "{note}"
   },
   "empty": {
     "none": "לא נמצאו מקומות",
@@ -144,6 +145,7 @@
     "src_stale": "ייתכן שהשעות השתנו מאז.",
     "src_verify": "כדאי לוודא לפני שיוצאים.",
     "doubt": "נראה שהמידע אינו מדוייק",
+    "owner_note": "{note}",
     "src_site": "{label}. הפרטים לפי {link}, נבדק ב־{date}.",
     "src_site_link": "אתר העסק",
     "src_site_link_aria": "אתר העסק (נפתח בחלון חדש)",

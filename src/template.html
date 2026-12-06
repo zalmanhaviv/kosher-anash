@@ -473,6 +473,9 @@ const FRI_NOINFO = 'אין מידע על שעות בשישי';
 // these places. The label is the app's own wording, not read from the data.
 const NOT_ANASH = 'לא מהרשימה של אנ״ש';
 const notAnash = p => !!p.src;
+// p.warn (data/schema.json, owner decision 6.12, S4-12): an owner note shown as written, muted, in the row and the card
+// (e.g. 'ייתכן שהמקום סגור – לא אומת'). It never changes the status or 'open now'.
+const warnOf = p => typeof p.warn === 'string' && p.warn.trim() ? p.warn.trim() : '';
 // card: where the details come from, with the check date; the business's site opens in a new window (A11Y-25)
 const srcSite = p => `${NOT_ANASH}. הפרטים לפי ${p.src.url ? `<a href="${esc(p.src.url)}" target="_blank" rel="noopener" aria-label="אתר העסק (נפתח בחלון חדש)">אתר העסק</a>` : 'אתר העסק'}`
   + (p.src.chk ? ', נבדק ב־' + esc(fmtDate(p.src.chk)) : '') + '.';
@@ -621,7 +624,7 @@ function itemHTML({p, st, d}, short) {
       <span class="nm">${esc(p.n)}</span>
       <span class="l2">${esc([p.f, notAnash(p) && NOT_ANASH, [p.s, p.c].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>
       <span class="l3"><span class="kh k-${p.hc}">${esc(shortH(p))}</span>${p.t.length ? `<span style="color:var(--sub)">${esc(p.t.join('/'))}</span>` : ''}${st.t ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}</span>
-      ${doubtful(p) || st.doubt ? `<span class="src">${DOUBT}</span>` : ''}
+      ${doubtful(p) || st.doubt ? `<span class="src">${DOUBT}</span>` : ''}${warnOf(p) ? `<span class="src pwarn">${esc(warnOf(p))}</span>` : ''}
     </span>
     <span class="ds">${esc(distTxt(p, d, short === true)).replace(' ממרכז ', '<br>ממרכז ')}</span>
   </button>`;
@@ -784,6 +787,7 @@ function detail(p, keepScroll, quiet) {
     <div class="addr">${p.s ? esc(p.s + ', ' + p.c) : esc(p.c) + ' · אין כתובת במאגר'}</div>
     ${exact(p) ? '' : `<div class="src">${hasLoc(p) ? 'המיקום במפה משוער (ברמת הרחוב).' : 'המיקום במפה משוער (לפי מרכז הישוב).'}</div>`}
     <div class="row">${st.t && !(siteHrs && st.s === 'u') ? `<span class="st-${st.s}">${esc(st.t)}</span>` : ''}${distTxt(p, d) ? `<span>${esc(distTxt(p, d))}</span>` : ''}<span style="color:var(--sub)">${esc(p.f + (p.t.length ? ', ' + p.t.join('/') : ''))}</span>${phone ? '' : '<span>אין טלפון</span>'}</div>
+    ${warnOf(p) ? `<div class="src pwarn">${esc(warnOf(p))}</div>` : ''}
     <div class="acts${phone ? '' : ' two'}">
       <a class="pri" href="${waze}" target="_blank" rel="noopener" aria-label="ניווט (נפתח בחלון חדש)">${IC.nav}ניווט</a>
       <a href="${gmu}" target="_blank" rel="noopener" aria-label="גוגל מפות (נפתח בחלון חדש)">${IC.gm}גוגל מפות</a>
