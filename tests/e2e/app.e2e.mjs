@@ -1761,4 +1761,27 @@ describe('S4-6 Shabbat window: published hours only, no open/closed status', () 
     assert.match(await r3.page.textContent('#testBar'), /12\.12 12:30$/);
     await done(r3);
   });
+  test('owner test mode 2: frinoon = Friday 12:00 with the Friday chip; Friday 16:05 = Shabbat in Jerusalem, not yet in Tel Aviv; share links never carry t', async () => {
+    const r = await go('/?t=frinoon', { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: JLM_OPEN });
+    assert.match(await r.page.textContent('#testBar'), /שישי 4\.12 12:00$/);
+    assert.ok(!(await sub(r.page)).startsWith('בשבת לא מוצג'));
+    assert.equal(await r.page.locator('#cFri').isVisible(), true, 'פתוח בשישי is offered before Shabbat');
+    await done(r);
+    const TA = { kl3_f: JSON.stringify({ open: false, hc: [], t: [], food: '', kind: 'מסעדה', city: 'תל אביב', sort: 'dist' }) };
+    const j = await go('/?t=2026-12-04T16:05', { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: JLM_OPEN });
+    await j.page.waitForFunction(() => document.getElementById('sSub').textContent.startsWith('בשבת לא מוצג'), null, { timeout: 5000 })
+      .catch(async () => assert.fail('Jerusalem 16:05: ' + await sub(j.page)));
+    assert.equal(await j.page.locator('#cFri').isVisible(), false, 'no Friday chip once Shabbat began in Jerusalem');
+    await done(j);
+    const t = await go('/?t=2026-12-04T16:05', { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: TA });
+    assert.equal(await t.page.locator('#cFri').isVisible(), true, 'Tel Aviv: still Friday, candles at 16:15');
+    assert.match(await t.page.textContent('body'), /הדלקת נרות בתל אביב היום: 16:1\d/);
+    // share from a card: the link is origin + ?p=<id>, never the test time
+    await t.page.evaluate(() => { window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }; });
+    await t.page.locator('#sbody .item').first().click(); await t.page.waitForSelector('.det #share');
+    await t.page.click('.det #share'); await t.page.waitForFunction(() => window.__shared);
+    const url = await t.page.evaluate(() => window.__shared.url);
+    assert.match(url, /\/\?p=[^&]+$/); assert.ok(!/[?&]t=/.test(url), url);
+    await done(t);
+  });
 });

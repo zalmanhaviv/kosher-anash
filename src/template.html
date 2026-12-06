@@ -1341,7 +1341,7 @@ getRaw('meta.json').then(meta => {
 
 // links: ?p=<id> opens a place (shared links); ?open=1 and ?near=1 come from the home-screen shortcuts
 const QS = new URLSearchParams(location.search);
-// test mode (owner only, not linked anywhere): ?t=fri | sat | motzash | YYYY-MM-DDTHH:MM (Israel time) simulates that moment
+// test mode (owner only, not linked anywhere): ?t=frinoon | fri | sat | motzash | YYYY-MM-DDTHH:MM (Israel time) simulates that moment
 { const tq = QS.get('t'); if (tq) testClock(tq); }
 function testClock(tq) {
   const now = IL(); let w = null;
@@ -1349,6 +1349,7 @@ function testClock(tq) {
   const at = (d, m) => { const x = new Date(d); x.setMinutes(m); return x; };
   const towns = Object.keys(CITY);
   if (tq === 'fri') { const f = day(5); w = at(f, Math.max(...towns.map(c => toMin(candles(c, cityLL(c), f)))) + 20); }
+  else if (tq === 'frinoon') w = at(day(5), 12 * 60);
   else if (tq === 'sat') { const f = day(5), s = new Date(f); s.setDate(s.getDate() + 1); w = at(s, 12 * 60 + 30); }
   else if (tq === 'motzash') { const f = day(5), s = new Date(f); s.setDate(s.getDate() + 1); w = at(s, Math.max(...towns.map(c => toMin(shabbatEnd(cityLL(c), s)))) + 40); }
   else { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(tq); if (m) w = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); }
