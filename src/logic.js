@@ -2,7 +2,9 @@
 const DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const IL_F = (() => { try { return new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Jerusalem', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric', hourCycle:'h23' }); } catch { return null; } })();
 // Israel wall-clock time as a Date, so 'open now' is right even when the phone's clock zone is not Israel
-const IL = (d = new Date()) => { if (!IL_F) return new Date(d); const p = {}; for (const x of IL_F.formatToParts(d)) p[x.type] = x.value; return new Date(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second); };
+// IL_SHIFT: ms added to 'now' only in the owner's test mode (?t=…), never set for regular users
+let IL_SHIFT = 0;
+const IL = (d = new Date(Date.now() + IL_SHIFT)) => { if (!IL_F) return new Date(d); const p = {}; for (const x of IL_F.formatToParts(d)) p[x.type] = x.value; return new Date(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second); };
 const rad = x => x * Math.PI / 180;
 const hhmm = m => String(Math.floor(m/60)%24).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
 // the sun at a given zenith angle in the evening, at sea level, by the NOAA solar calculator (Meeus; the algorithm Hebcal and

@@ -1742,4 +1742,23 @@ describe('S4-6 Shabbat window: published hours only, no open/closed status', () 
     assert.ok(PP.src.periods && PP.src.periods.length === 6);
     assert.equal(oldOkSrc(PP.src), true);
   });
+  test('owner test mode: ?t= simulates a time (Friday after candles, Shabbat noon, Motzei Shabbat), with a visible bar; no bar without it', async () => {
+    const r0 = await go('/', { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: JLM });
+    assert.equal(await r0.page.locator('#testBar').count(), 0, 'regular users see no test bar');
+    await done(r0);
+    for (const [q, re] of [['fri', /^מצב בדיקה – זמן מדומה: שישי 4\.12 /], ['sat', /^מצב בדיקה – זמן מדומה: יום שבת 5\.12 12:30$/]]) {
+      const r = await go('/?t=' + q, { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: JLM_OPEN });
+      const bar = await r.page.textContent('#testBar'); assert.match(bar, re);
+      await r.page.waitForFunction(() => document.getElementById('sSub').textContent.startsWith('בשבת לא מוצג'), null, { timeout: 5000 })
+        .catch(async () => assert.fail(q + ' header: ' + await sub(r.page)));
+      await done(r);
+    }
+    const r2 = await go('/?t=motzash', { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: JLM_OPEN });
+    assert.match(await r2.page.textContent('#testBar'), /יום שבת 5\.12 1[78]:\d\d$/);
+    assert.ok(!(await sub(r2.page)).startsWith('בשבת לא מוצג'), 'after Shabbat: regular open/closed again');
+    await done(r2);
+    const r3 = await go('/?t=2026-12-12T12:30', { viewport: PHONE, time: TUE, waitLive: true, liveData: live, ls: JLM });
+    assert.match(await r3.page.textContent('#testBar'), /12\.12 12:30$/);
+    await done(r3);
+  });
 });
