@@ -191,7 +191,7 @@
   },
   "reviewedFile": {
    "type": "array",
-   "description": "Quality flags the owner reviewed (data/reviewed.json). A listed (u, flag) leaves data/review-queue.md, but g.q keeps the flag and the app keeps its note ('נראה שהמידע אינו מדוייק'). validate.py: u must exist and (u, flag) appear once; a warning when the flag no longer applies to the place.",
+   "description": "Quality flags the owner reviewed (data/reviewed.json). A listed (u, flag) leaves data/review-queue.md. decision 'keep': g.q keeps the flag and the app keeps its note ('נראה שהמידע אינו מדוייק'). decision 'ok': the owner confirmed the data is correct – scripts/data/flags.py drops the flag from g.q, so the note is not shown, as long as fp still matches the data (otherwise the flag comes back and validate.py warns). validate.py: u must exist and (u, flag) appear once; fp required for 'ok' and allowed only there; a warning when the flag no longer applies to the place.",
    "items": {
     "type": "object",
     "required": ["u", "n", "flag", "decision", "date", "source"],
@@ -200,7 +200,8 @@
      "u": { "type": "string", "pattern": "^[0-9a-f]{7,8}$", "description": "Place id (must exist in places.json)." },
      "n": { "$ref": "#/$defs/text", "minLength": 1, "description": "Place name, for reading only." },
      "flag": { "enum": ["hours-shabbat", "hours-24h", "shared-google", "approx-loc"] },
-     "decision": { "const": "keep", "description": "keep = the data stays as is, with its g.q flag and the in-app note." },
+     "decision": { "enum": ["keep", "ok"], "description": "keep = the data stays as is, with its g.q flag and the in-app note. ok = the owner confirmed the data is correct: the flag leaves g.q and the note is not shown." },
+     "fp": { "type": "string", "pattern": "^[0-9a-f]{8}$", "description": "Only with decision 'ok': flag_fp() in scripts/validate.py – sha1 of the data behind the flag (hours flags: g.periods; approx-loc: loc+prec; shared-google: loc+phone), first 8 hex. If the data changes, the flag returns to g.q." },
      "date": { "type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
      "source": { "$ref": "#/$defs/text", "minLength": 1, "description": "Who decided, e.g. 'הבעלים 5.12'." },
      "why": { "$ref": "#/$defs/text", "minLength": 1, "description": "Optional: what was checked / why." }

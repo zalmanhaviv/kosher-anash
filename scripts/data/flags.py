@@ -3,11 +3,13 @@
 It only adds/removes codes in g.q – it never changes hours, kashrut, locations or anything else.
 Run: python3 scripts/data/flags.py            (writes the file)
      python3 scripts/data/flags.py --check    (exit 1 if g.q is not up to date; writes nothing)
+Flags the owner confirmed correct (data/reviewed.json, decision 'ok', data unchanged since – fp)
+are left out of g.q, so the app shows no note for them.
 Codes: see data/README.md and data/schema.json (#/$defs/g/properties/q/x-codes)."""
 import json, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from validate import quality, FLAG_ORDER, AUTO_FLAGS  # noqa: E402
+from validate import effective_quality, load_reviewed, FLAG_ORDER, AUTO_FLAGS  # noqa: E402
 
 PLACES = ROOT / 'data/places.json'
 
@@ -15,8 +17,8 @@ def save_places(places):
     """Same format as the existing file: indent 1, Hebrew as is, no final newline."""
     PLACES.write_text(json.dumps(places, ensure_ascii=False, indent=1), encoding='utf-8')
 
-def apply(places):
-    computed = quality(places)
+def apply(places, reviewed=None):
+    computed = effective_quality(places, load_reviewed() if reviewed is None else reviewed)
     changed = 0
     for i, p in enumerate(places):
         g = p.get('g')

@@ -456,14 +456,23 @@ describe('hours in the UI', () => {
     assert.equal(await r.page.textContent('#sbody .item .l3 .st-y'), 'פתוח 24 שעות');
     await done(r);
   });
-  test('Google-flagged "24h" places at 23:30: real close time + doubt note in list and card', async () => {
+  test('Google "24h" places at 23:30: real close time; doubt note only while g.q has hours-24h', async () => {
+    // 347ac19: the owner confirmed its 24h hours (6.12, data/reviewed.json decision 'ok') – no hours-24h in g.q, no note
+    assert.ok(!(DATA.find(p => p.u === '347ac19').g.q || []).includes('hours-24h'));
     const r = await go('/?p=347ac19', { viewport: PHONE, time: TUE_NIGHT });
     await mapReady(r.page); await r.page.waitForTimeout(200); 
     assert.equal(await r.page.textContent('.det .row [class^="st-"]'), 'פתוח עד יום חמישי בלילה ב־00:00');
-    assert.match(await r.page.textContent('.det .dl'), /נראה שהמידע אינו מדוייק/);
-    await r.page.click('#back'); await typeQ(r.page, 'חלב חיטים מירון');
-    assert.match(await r.page.textContent('#sbody .item'), /נראה שהמידע אינו מדוייק/);
+    assert.doesNotMatch(await r.page.textContent('.det .dl'), /נראה שהמידע אינו מדוייק/);
     await done(r);
+    // the same place with the flag (as before the owner's check), through the live-data path: note in list and card
+    const places = structuredClone(DATA); places.find(p => p.u === '347ac19').g.q = ['hours-24h'];
+    const r2 = await go('/', { viewport: PHONE, time: TUE_NIGHT, waitLive: true, liveData: { places, meta: { ...META, rev: META.rev + 1 } } });
+    await typeQ(r2.page, 'חלב חיטים מירון');
+    assert.match(await r2.page.textContent('#sbody .item'), /נראה שהמידע אינו מדוייק/);
+    await r2.page.click('#sbody .item'); await r2.page.waitForSelector('.det');
+    assert.equal(await r2.page.textContent('.det .row [class^="st-"]'), 'פתוח עד יום חמישי בלילה ב־00:00');
+    assert.match(await r2.page.textContent('.det .dl'), /נראה שהמידע אינו מדוייק/);
+    await done(r2);
   });
   test('no hours -> "אין מידע על שעות הפעילות"; Thursday-night only -> the source wording', async () => {
     const r = await go('/?p=8fdcf99', { viewport: PHONE, time: TUE });
@@ -1645,7 +1654,7 @@ describe('S4-6 Shabbat window: published hours only, no open/closed status', () 
     const view = all.filter(inJlm).filter(p => !/[nx]/.test(st(p, FRI1610).s));
     const nH = view.filter(p => st(p, FRI1610).s === 'h').length, nU = view.filter(p => st(p, FRI1610).s === 'u').length;
     assert.ok(nH > 0 && nU > 0);
-    await page.waitForFunction(t => document.getElementById('sSub').textContent === t, `אין מקומות פתוחים כרגע · ${nH} עם שעות שפורסמו · ${nU} בלי מידע על שעות`, { timeout: 5000 })
+    await page.waitForFunction(t => document.getElementById('sSub').textContent === t, `בשבת לא מוצג ״פתוח עכשיו״ · ${nH} עם שעות שפורסמו · ${nU} בלי מידע על שעות`, { timeout: 5000 })
       .catch(async () => assert.fail('header: ' + await sub(page)));
     assert.equal(await page.textContent('#cOpenT'), 'פתוח עכשיו');
     const mode = await mapReady(page);

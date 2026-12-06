@@ -666,7 +666,7 @@ function render() {
     // never empty: the live region announces 'no results' too (A11Y-04); similar-spelling results say so
     $('sSub').textContent = !rows.length ? 'לא נמצאו מקומות' : (!(S.open || S.fri) ? nPl(rows.length)
       : S.fri ? (nO === 0 ? 'אין מקומות עם שעות בשישי' : nO === 1 ? 'מקום אחד פתוח בשישי' : nO + ' פתוחים בשישי') + (nU ? ` · ${nU} בלי מידע על שעות` : '')
-      : (nO === 0 ? (S.when ? 'אין מקומות פתוחים בזמן הזה' : 'אין מקומות פתוחים כרגע') : nO === 1 ? 'מקום אחד פתוח' : nO + ' פתוחים') + (nH ? ` · ${nH} עם שעות שפורסמו` : '') + (nU ? ` · ${nU} בלי מידע על שעות` : '')) + (FUZZY ? ' · תוצאות דומות' : ''); }
+      : (nO === 0 ? (nH ? 'בשבת לא מוצג ״פתוח עכשיו״' : S.when ? 'אין מקומות פתוחים בזמן הזה' : 'אין מקומות פתוחים כרגע') : nO === 1 ? 'מקום אחד פתוח' : nO + ' פתוחים') + (nH ? ` · ${nH} עם שעות שפורסמו` : '') + (nU ? ` · ${nU} בלי מידע על שעות` : '')) + (FUZZY ? ' · תוצאות דומות' : ''); }
   let top = '';
   if (!ME && !S.city) top = `<div class="cta"><p><b>מה קרוב אליך?</b>נציג קודם את המקומות הכי קרובים.</p><div style="display:flex;flex-direction:column;gap:6px"><button class="btn pri" id="ctaGps">איתור מיקום</button><button class="btn ghost" id="ctaCity">בחירת ישוב</button></div></div>`;
   const fb = fridayBanner(now); if (fb) top += fb;
