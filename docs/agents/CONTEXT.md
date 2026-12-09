@@ -36,3 +36,11 @@
 
 ## דרך עבודה
 משימה אחת בכל פעם; branch `agent/<name>/<task-id>`; commits קטנים; רק בקבצים שבבעלותך (אחרת – בקשה ב-`REQUESTS.md`). בסוף כל משימה – דוח קבוע: מה נעשה, קבצים, איך נבדק, סיכונים, מה פתוח.
+
+### חיסכון בדקות GitHub Actions (החלטת הבעלים 9.12)
+- `check` רץ רק על pull request ועל הרצה ידנית (workflow_dispatch). לא על push לענף agent ולא על push ל-main אחרי מיזוג – הקוד כבר נבדק ב-PR.
+- PR שנוגע רק בקבצי md, ‏CHANGELOG או HANDOFF לא מריץ בדיקות (paths-ignore).
+- הרצה חדשה על אותו ענף מבטלת את הקודמת (concurrency, cancel-in-progress).
+- `dist` ו-`geocode` – רק ידנית. `dist` מקבל check ירוק על אותו commit, או על ראש ה-PR שמוזג אליו עם אותם קבצים בדיוק; אחרת מריצים check ידנית על main ואז dist.
+- commit של תיעוד בלבד – עם `[skip ci]` בהודעה. לא לדחוף ענף לפני שיש מה לבדוק; לפתוח PR אחד כשהעבודה מוכנה.
+- לפני כל commit או push: להציג לבעלים diff ולחכות לאישור.

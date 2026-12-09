@@ -9,11 +9,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Require a green CI run (workflow "check") on this exact commit
+      - name: Require a green CI run (workflow "check") for exactly this code
         env: { GH_TOKEN: '${{ github.token }}' }
+        # check runs on pull requests only (9.12). Accepted: a green check on this commit itself (a manual run on main),
+        # or a green check on the head of the PR that was squash-merged into this commit when its files are identical
+        # (same tree). Otherwise run check by hand on main (workflow_dispatch) and then dist again.
         run: |
-          c=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&status=success" --jq '[.workflow_runs[]|select(.path==".github/workflows/check.yml")]|length')
-          test "$c" -ge 1 || { echo "no successful check.yml run for ${GITHUB_SHA}"; exit 1; }
+          R="repos/${GITHUB_REPOSITORY}"
+          ok() { test "$(gh api "$R/actions/runs?head_sha=$1&status=success" --jq '[.workflow_runs[]|select(.path==".github/workflows/check.yml")]|length')" -ge 1; }
+          if ok "$GITHUB_SHA"; then echo "check passed on ${GITHUB_SHA}"; exit 0; fi
+          head=$(gh api "$R/commits/${GITHUB_SHA}/pulls" --jq '[.[]|select(.merged_at!=null)][0].head.sha // empty')
+          test -n "$head" || { echo "no green check for ${GITHUB_SHA} and no merged PR – run check by hand on main"; exit 1; }
+          t1=$(gh api "$R/commits/${GITHUB_SHA}" --jq .commit.tree.sha); t2=$(gh api "$R/commits/$head" --jq .commit.tree.sha)
+          test "$t1" = "$t2" || { echo "PR head $head differs from ${GITHUB_SHA} (main moved) – run check by hand on main"; exit 1; }
+          ok "$head" || { echo "no green check on PR head $head"; exit 1; }
+          echo "check passed on PR head $head, same files as ${GITHUB_SHA}"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
