@@ -1,8 +1,13 @@
 name: check
-# Runs on every change. Uses GitHub only: no Netlify builds or previews, so no Netlify credits.
+# Runs on pull requests and by hand only (owner decision 9.12, saving Actions minutes): not on push to agent/* branches
+# and not again on main after the merge – the code was already checked in the PR. Uses GitHub only: no Netlify credits.
 on:
-  push:
   pull_request:
+    paths-ignore: ['**/*.md', '**/CHANGELOG*', '**/HANDOFF*']
+  workflow_dispatch:
+concurrency:
+  group: check-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
